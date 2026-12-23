@@ -112,6 +112,13 @@ Filtering never deletes library metadata or playlist membership; online music
 reappears on reconnection. Queue rows retain their original indices, and playlist
 removal resolves the original entry, so offline edits affect the intended song.
 
+Version 40 makes the dock one liquid shape:
+
+- The tab bar itself shrinks into the round button, so its colour no longer jumps at the end.
+- In Chrome and Edge the page bends at the rim of the glass. Safari cannot do this, so on iPhone the rim is shaded instead.
+- Mixes show a full cover behind a glass label, and open with a collage and cover colours.
+- Cards, fields and buttons share the rounded shapes and lit edges of the dock.
+
 Version 39 makes the glass neutral and clearer, so more of the page shows through the
 tab bar and mini player, and brings back the round play button and separate Lyrics,
 Up next and sleep timer buttons in the player.

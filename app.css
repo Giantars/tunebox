@@ -301,7 +301,6 @@ body.has-player .dock-shade{height:calc(var(--dock-bottom) + 140px)}
 .mini-open .t{display:block}.mini-open #miniArt{flex:none}
 .mini .icon{width:44px;height:44px}
 .mini,.compact-nav>button{touch-action:none}
-.mini [hidden]{display:none!important}
 .tabs{transition:opacity .2s,transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s}
 .compact-nav{position:fixed;left:16px;right:16px;bottom:var(--dock-bottom);max-width:580px;margin:0 auto;height:48px;z-index:20;display:flex;justify-content:space-between;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s linear .2s}
 .compact-nav>button{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;border:.5px solid #ffffff21;background:rgba(37,37,40,.55);backdrop-filter:blur(3px) saturate(1.12);-webkit-backdrop-filter:blur(3px) saturate(1.12);color:var(--tx)}
@@ -633,16 +632,11 @@ body.search-keyboard #view{padding-bottom:20px}
 .mood-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 28px}
 .mood-card{position:relative;isolation:isolate;overflow:hidden;min-height:196px;border:0;border-radius:18px;padding:17px;text-align:left;color:#fff;background:#273c4a;touch-action:pan-y}
 .mood-bright{background:#673e28}.mood-calm{background:#254f55}
-.mood-art{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;opacity:.45;z-index:-2}
-.mood-cover{width:100%;height:100%;min-height:98px;object-fit:cover}.mood-art:has(>:only-child){grid-template-columns:1fr}
-.mood-card:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#00000012,#071820bd);z-index:-1}
-.mood-copy{display:flex;flex-direction:column;justify-content:flex-end;min-height:162px;gap:7px}.mood-copy small{font-size:11px;color:#ffffffe0}.mood-copy strong{font-size:30px;letter-spacing:-1px;line-height:1.1}.mood-copy>span{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#ffffffe0}.mood-copy .ic{width:25px;height:25px}
 .mix-intro{border-radius:20px;padding:22px;margin:10px 0 20px;color:#fff}.mix-intro h2{font-size:38px;letter-spacing:-1.4px;margin:8px 0}.mix-intro p{font-size:14px;line-height:1.6}.mix-intro .small{font-size:12px;color:#ffffffc9}.mix-intro .btn{margin:6px 6px 0 0;background:#ffffffef;color:#1c3030;font-size:12px}
 .section-note{display:block;font-size:12px;font-weight:400;letter-spacing:0;color:var(--mu);margin-top:5px}
 .mix-pick{display:flex;align-items:center;gap:12px;min-height:76px;border-bottom:1px solid var(--line)}.mix-pick .art{width:48px;height:48px;border-radius:8px}.mix-pick .meta strong,.mix-pick .meta small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mix-pick strong{font-size:14px;font-weight:500}.mix-pick small{font-size:12px;color:var(--mu);margin-top:5px}.mix-pick .icon{flex:0 0 44px;border-radius:50%;background:var(--s1)}.mix-pick .on{color:var(--ac)}
 .home-pin{margin:4px 0 16px}.home-pin.on{color:var(--ac)}
 .release-highlights{display:grid;gap:10px;margin:14px 0 26px}.release-highlight{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border-radius:16px;text-align:left;background:var(--s1);border:1px solid var(--line);color:var(--tx)}.release-highlight .art{width:76px;height:76px;border-radius:11px;flex:0 0 76px}.release-highlight .meta>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.release-highlight small{font-size:11px;color:var(--mu);margin-bottom:6px}.release-highlight strong{font-size:16px}.release-highlight .meta>span{font-size:12px;margin-top:8px;color:var(--ac)}.release-highlight .ic{width:12px;height:12px;vertical-align:-2px}
-@media(max-width:350px){.mood-card{padding:13px}.mood-copy strong{font-size:26px}.mood-card{min-height:178px}.mood-copy{min-height:150px}}
 
 
 /* A horizontal pull queues a song; idle rows do not create transform layers. */
@@ -712,7 +706,7 @@ html[data-theme="meteor"] .sky-moon{top:34px;right:92px;width:28px;height:28px}
 html[data-theme="forest"] body[data-view]:not([data-view="home"])::before{opacity:.12}
 
 /* Surfaces: one fill, no outlines. */
-.home-shortcuts>button,.group,.library-setup,.playlist-download,.download-job,.release-highlight{border-color:transparent!important;box-shadow:none!important}
+.home-shortcuts>button,.group,.library-setup,.playlist-download,.download-job,.release-highlight{border-color:transparent!important}
 .home-shortcuts>button{padding:10px!important;border-radius:14px!important}
 .shortcut-art{width:42px;height:42px;border-radius:10px}
 .recent-tile{border-radius:12px;padding-right:12px}
@@ -729,18 +723,7 @@ html[data-theme="forest"] body[data-view]:not([data-view="home"])::before{opacit
 .continue-icon{width:44px;height:44px;margin-right:4px;background:#ffffff24}
 
 /* Mixes: three clear covers instead of a faded collage. */
-.mood-card{min-height:188px;padding:16px;border-radius:20px}
 .mood-calm{background:#1f5058}.mood-bright{background:#a04a26}
-.mood-card::after{display:none}
-.mood-art,.mood-art:has(>:only-child){display:block;inset:16px 16px auto;height:78px;opacity:1;z-index:0}
-.mood-cover{position:absolute;top:0;left:0;width:72px;height:72px;min-height:0;border-radius:10px;box-shadow:0 3px 12px #0004}
-.mood-cover:nth-child(1){z-index:3}
-.mood-cover:nth-child(2){z-index:2;transform:translateX(34px) scale(.88)}
-.mood-cover:nth-child(3){z-index:1;transform:translateX(64px) scale(.76)}
-.mood-copy{min-height:156px;gap:4px}
-.mood-copy strong{order:-1;margin-top:auto;font-size:23px;letter-spacing:-.6px}
-.mood-copy small{font-size:12px}
-.mood-copy .ic{width:20px;height:20px}
 .mix-intro{padding:18px;border-radius:18px;margin:4px 0 14px}.mix-intro>small{display:none}.mix-intro p{margin:0 0 10px}
 
 /* Library */
@@ -871,7 +854,7 @@ html.player-open,html.player-open body{background:#121214}
 .toast{border-radius:14px;padding:11px 18px;font-weight:550}
 
 @media(max-height:700px){.np-title{font-size:20px}.np .controls{margin:6px 0}.np .seek{margin-top:4px}}
-@media(max-width:360px){.mood-cover{width:60px;height:60px}.hero.has-cover h1{font-size:24px}}
+@media(max-width:360px){.hero.has-cover h1{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.np :is(.np-info,.times,.controls,.np-bottom,.seek){transform:none!important}}
 /* The body clips tall panels, so it is widened to leave room for the cover's shadow. */
 .np-body{max-width:532px;margin-inline:-26px;padding-inline:26px;width:auto;align-self:stretch}
@@ -890,25 +873,25 @@ html.player-open,html.player-open body{background:#121214}
    ================================================================== */
 :root{
   --glass:#80808833;--glass-thick:#1f1f25a6;--glass-solid:#26262a;--glass-text:#f7f7fa;
-  --glass-filter:blur(7px) saturate(1.6) brightness(.5);
+  --glass-blur:7px;--glass-filter:saturate(1.6) brightness(.5);
   --glass-edge:inset 1.2px 1.2px 1px -.7px #ffffff66,inset -1.2px -1.2px 1px -.7px #ffffff38,inset 0 0 0 .5px #ffffff12,inset 0 -10px 16px -12px #ffffff1f;
   --glass-drop:0 8px 26px #00000047,0 1px 3px #0000002e;
   --lens:#00000042;--lens-edge:inset 0 0 0 .5px #ffffff14}
 html[data-theme="meteor"]{--glass:#7c86a83a;--glass-thick:#1d2740b3;--glass-solid:#242d43}
 html:is([data-theme="zoro"],[data-theme="sophie"]){--glass:#8c7ca03a;--glass-thick:#292038b3;--glass-solid:#2a2237}
 html[data-theme="forest"]{--glass:#fafcf6ad;--glass-thick:#f7faf3d1;--glass-solid:#f5f8f0;--glass-text:#21352b;
-  --glass-filter:blur(8px) saturate(1.5) brightness(1.12);
+  --glass-blur:8px;--glass-filter:saturate(1.5) brightness(1.12);
   --glass-edge:inset 1.2px 1.2px 1px -.6px #fff,inset -1.2px -1.2px 1px -.6px #ffffffd9,inset 0 0 0 .5px #ffffffa6,inset 0 -10px 16px -12px #21352b24;
   --glass-drop:0 8px 26px #1e382529,0 1px 3px #1e38251f;
   --lens:linear-gradient(160deg,#21352b1f,#21352b0f);--lens-edge:inset .8px .8px .8px -.4px #ffffffd9,inset -.8px -.8px .8px -.4px #ffffff99}
 /* The player is dark in every theme, so its glass is too. */
-html[data-theme] .np{--glass:#ffffff1a;--glass-solid:#37373d;--glass-text:#fff;--glass-filter:blur(14px) saturate(1.5);
+html[data-theme] .np{--glass:#ffffff1a;--glass-solid:#37373d;--glass-text:#fff;--glass-blur:14px;--glass-filter:saturate(1.5);
   --glass-edge:inset 1.2px 1.2px 1px -.6px #ffffff8c,inset -1.2px -1.2px 1px -.6px #ffffff5c,inset 0 0 0 .5px #ffffff1f;--glass-drop:0 6px 20px #0000002e;
   --lens:linear-gradient(160deg,#ffffff3d,#ffffff1f);--lens-edge:inset .8px .8px .8px -.4px #ffffff8c,inset -.8px -.8px .8px -.4px #ffffff4d}
 
 html[data-theme] :is(.tabs,.compact-nav>button,.glass-button,.detail-tools,.profile-button,.np-top .icon,.toast){
   border:0;color:var(--glass-text);background:var(--glass);box-shadow:var(--glass-edge),var(--glass-drop);
-  backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter)}
+  backdrop-filter:var(--refract,) blur(var(--frost,var(--glass-blur))) var(--glass-filter);-webkit-backdrop-filter:var(--refract,) blur(var(--frost,var(--glass-blur))) var(--glass-filter)}
 
 /* Tab bar: the lens under the current tab swells past the bar while touched. */
 html[data-theme] .tabs{overflow:visible;isolation:isolate}
@@ -921,7 +904,7 @@ html[data-theme] .tabs.is-touched .tab-lens{background:linear-gradient(160deg,#f
 .toolbar-pressed:not([data-tab]),.compact-nav>button.toolbar-pressed{transform:scale(1.07)}
 
 /* Mini player: the same clear glass as the tab bar. */
-html[data-theme] .mini{border:0;border-radius:28px;color:var(--glass-text);--mu:color-mix(in srgb,var(--glass-text) 80%,transparent);background:var(--glass);box-shadow:var(--glass-edge),var(--glass-drop);backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter)}
+html[data-theme] .mini{border:0;border-radius:28px;color:var(--glass-text);--mu:color-mix(in srgb,var(--glass-text) 80%,transparent);background:var(--glass);box-shadow:var(--glass-edge),var(--glass-drop);backdrop-filter:var(--refract,) blur(var(--frost,var(--glass-blur))) var(--glass-filter);-webkit-backdrop-filter:var(--refract,) blur(var(--frost,var(--glass-blur))) var(--glass-filter)}
 .mini .icon{color:inherit}.mini .bar{background:currentColor}
 .mini .art{border-radius:12px}.mini{padding-left:9px}
 .mini .bar{left:26px;bottom:3px;max-width:calc(100% - 52px)}
@@ -969,3 +952,75 @@ html[data-theme="forest"] .sheet-card{backdrop-filter:blur(30px) saturate(1.6) b
   html[data-theme] .mini{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 @media(prefers-reduced-motion:reduce){html[data-theme] .tabs.is-touched .tab-lens{transform:translateX(var(--lens-x,0px))}:is(.glass-button,.detail-tools,.profile-button,.np-top .icon):active,.toolbar-pressed{transform:none!important}}
+
+/* ==================================================================
+   Version 40. The dock is one shape: the bar itself closes into the round
+   button while the mini player slides down and search separates from it.
+   Only the glass elements fade, never a parent of theirs: a fading parent
+   hides the page from the glass inside it, and the colour jumps at the end.
+   ================================================================== */
+:root{--dock-x:max(16px,calc(50% - 290px));--spring:cubic-bezier(.3,1.22,.36,1)}
+.refracts{--frost:0px}
+html[data-theme] .tabs{left:var(--dock-x);right:var(--dock-x);max-width:none;margin:0;transform:none;
+  transition:right .5s var(--spring),height .4s var(--ease),border-radius .4s var(--ease)}
+html[data-theme] .tabs button{flex:1 1 0;min-width:0;padding:0;overflow:hidden;white-space:nowrap;transition:flex-grow .42s var(--ease),opacity .22s ease,height .4s var(--ease),font-size .3s var(--ease),gap .3s var(--ease),color .16s}
+html[data-theme] .tab-lens{transition:transform .5s var(--spring),opacity .2s,background .18s}
+html[data-theme] .tabs.is-touched .tab-lens{transition:transform .13s ease-out,background .13s}
+html[data-theme] body.dock-compact .tabs{opacity:1;visibility:visible;transform:none;height:48px;border-radius:24px;right:calc(100% - var(--dock-x) - 48px);
+  transition:right .5s var(--spring),height .4s var(--ease),border-radius .4s var(--ease)}
+html[data-theme] body.dock-compact .tabs button{height:40px;font-size:0;gap:0}
+html[data-theme] body.dock-compact .tabs button:not(.on){flex-grow:.0001;opacity:0}
+html[data-theme] body.dock-compact .tab-lens{opacity:0}
+html[data-theme] body.overlay-open .tabs{visibility:hidden}
+
+.compact-nav,body.dock-compact .compact-nav{left:var(--dock-x);right:var(--dock-x);max-width:none;margin:0;opacity:1;transform:none;transition:visibility 0s linear .3s}
+body.dock-compact .compact-nav{transition:visibility 0s}
+html[data-theme] .compact-nav .compact-current{background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.compact-nav .compact-current>*{opacity:0} /* The bar underneath draws this icon. */
+html[data-theme] .compact-nav .compact-search{opacity:0;transform:translateX(-58px) scale(.6);transition:opacity .2s ease,transform .5s var(--spring)}
+html[data-theme] body.dock-compact .compact-nav .compact-search{opacity:1;transform:none}
+html[data-theme] body.dock-compact .compact-nav .compact-search.toolbar-pressed{transform:scale(1.07)}
+
+.mini{left:var(--dock-x);right:var(--dock-x);max-width:none;margin:0}
+html[data-theme] .mini{transition:left .5s var(--spring),right .5s var(--spring),transform .5s var(--spring),height .4s var(--ease),border-radius .4s var(--ease)}
+body.dock-compact .mini{left:calc(var(--dock-x) + 56px);right:calc(var(--dock-x) + 56px);max-width:none}
+.mini .art{transition:width .4s var(--ease),height .4s var(--ease)}
+.mini .a,body.dock-compact .mini .a{display:block;max-height:17px;transition:max-height .35s var(--ease),opacity .2s,margin .35s var(--ease)}
+body.dock-compact .mini .a{max-height:0;margin:0;opacity:0}
+.mini #miniNext{overflow:hidden;transition:width .35s var(--ease),opacity .2s,transform .18s}
+.mini #miniNext[hidden]{display:grid;width:0;min-width:0;padding:0;opacity:0;visibility:hidden}
+
+/* Thick glass darkens where it curves away at both ends. */
+html[data-theme] :is(.tabs,.mini){background:linear-gradient(90deg,#0000004a,transparent 30px,transparent calc(100% - 30px),#0000004a),var(--glass)}
+html[data-theme="forest"] :is(.tabs,.mini){background:linear-gradient(90deg,#21352b26,transparent 30px,transparent calc(100% - 30px),#21352b26),var(--glass)}
+
+/* Mixes: the cover fills the card and the label is a plate of glass over it. */
+.mood-card{display:block;min-height:0;aspect-ratio:4/5;max-height:300px;width:100%;padding:0;border-radius:28px;background-color:#26262a}
+.mood-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:flex}
+.mood-plate{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:8px;min-height:62px;padding:8px 14px 8px 16px;border-radius:21px;color:#fff;
+  background:#80808826;box-shadow:inset 1.2px 1.2px 1px -.7px #ffffff80,inset -1.2px -1.2px 1px -.7px #ffffff4d,inset 0 0 0 .5px #ffffff1a;
+  backdrop-filter:blur(10px) saturate(1.6) brightness(.46);-webkit-backdrop-filter:blur(10px) saturate(1.6) brightness(.46)}
+.mood-plate strong{display:block;font-size:19px;font-weight:700;letter-spacing:-.4px;line-height:1.2}
+.mood-plate small{display:block;font-size:13px;color:#ffffffe0;margin-top:2px}
+.mood-plate .ic{width:22px;height:22px;flex:none}
+.mood-card::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:var(--panel-edge)}
+.mix-intro{padding:0;margin:0 0 14px;color:inherit;text-align:center}
+.mix-intro p{margin:0 0 6px}.mix-intro .small{color:var(--mu)}
+html[data-theme] .mix-intro .btn{display:inline-flex;vertical-align:top;margin:10px 4px 0;padding:0 16px;background:#8888922e;color:var(--tx);white-space:nowrap}
+
+/* The rest of the app takes the same soft shapes and lit edges, without blur. */
+:root{--panel-edge:inset 1px 1px 1px -.6px #ffffff3d,inset -1px -1px 1px -.6px #ffffff1f}
+html[data-theme="forest"]{--panel-edge:inset 1px 1px 1px -.6px #fff,inset -1px -1px 1px -.6px #ffffffb3}
+html[data-theme] :is(.home-shortcuts>button,.recent-tile,.group,.library-setup,.playlist-download,.download-job,.release-highlight,.seg,.continue-card){border:0;box-shadow:var(--panel-edge)}
+html[data-theme] .home-shortcuts>button{padding:9px!important;border-radius:26px!important}
+.shortcut-art{border-radius:50%}
+.recent-tile{padding:6px 12px 6px 6px;border-radius:20px}.recent-tile .art{width:46px;height:46px;border-radius:14px}
+.continue-card{border-radius:28px}.continue-card>.art{border-radius:18px}
+.group,.library-setup,.playlist-download,.download-job,.release-highlight{border-radius:26px}
+.seg{border-radius:24px}.seg button,.seg button.on{border-radius:20px}
+#view .field{border-radius:24px;padding-inline:18px}
+.btn,.play-actions .btn{border-radius:24px}
+.card-art{border-radius:16px}.hero-art:not(.round){border-radius:22px}.np-art{border-radius:22px}
+@media(prefers-reduced-transparency:reduce){html[data-theme] :is(.tabs,.mini){background:var(--glass-solid)}.mood-plate{background:#26262a;backdrop-filter:none;-webkit-backdrop-filter:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html[data-theme] :is(.tabs,.mini){background:var(--glass-solid)}.mood-plate{background:#26262acc}}
+@media(prefers-reduced-motion:reduce){html[data-theme] :is(.tabs,.tabs button,.tab-lens,.mini,.compact-search),.mini .art,.mini .a,.mini #miniNext,.compact-nav{transition:none!important}}

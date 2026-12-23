@@ -1773,11 +1773,11 @@ function viewList() {
   const L = listFor(S.sub);
   if (!L) { S.sub = null; return viewLibrary(); }
   const key = ['pl', 'album', 'mix'].includes(S.sub.type) ? S.sub.type + ':' + S.sub.id : S.sub.type;
-  const lead = L.cover || (L.pl && L.arr[0]) || null;
+  const lead = L.cover || ((L.pl || L.mix) && L.arr[0]) || null;
   const total = L.arr.reduce((sum, t) => sum + (t.duration || 0), 0);
   const facts = [L.cover ? '' : L.subtitle, `${L.arr.length} ${L.arr.length === 1 ? 'song' : 'songs'}`, total >= 60 ? fmtLength(total) : ''].filter(Boolean);
   let h = detailBar(L.cover ? homePinButton('album', S.sub.id, L.cover.id) : L.pl ? homePinButton('pl', L.pl.id) + `<button class="icon" data-act="pl-menu" data-id="${esc(L.pl.id)}" aria-label="Playlist options">${icon('more')}</button>` : '')
-    + `<header class="hero${lead ? ' has-cover' : ''}">${lead ? `<div class="hero-wash"${tintAttributes(lead)}></div>` : ''}${L.cover ? art(L.cover, 'hero-art') : L.pl ? mosaic(L.arr, 'hero-art') : ''}
+    + `<header class="hero${lead ? ' has-cover' : ''}">${lead ? `<div class="hero-wash"${tintAttributes(lead)}></div>` : ''}${L.cover ? art(L.cover, 'hero-art') : L.pl || L.mix ? mosaic(L.arr, 'hero-art') : ''}
       <h1>${esc(L.title)}</h1>${L.cover ? heroArtist(L) : ''}${L.arr.length ? `<p class="hero-facts">${facts.map(f => `<span>${esc(f)}</span>`).join('')}</p>` : ''}${L.arr.length ? playActions(key) : ''}</header>`;
   if (L.mix) h += mixDetailHTML(L.mix);
   if (L.pl) h += playlistProgressHTML(L.pl);
@@ -1795,7 +1795,7 @@ function viewList() {
   return h;
 }
 function viewSettings() {
-  return `<h1>Settings</h1><p class="small">Tunebox · Version 39</p>
+  return `<h1>Settings</h1><p class="small">Tunebox · Version 40</p>
   ${libraryDownloadHTML()}
   <div class="group"><label class="set-row"><span>Keep the music going<small>When your queue runs low, add songs from your library using artists, favorites and listening history. Offline, use downloads only.</small></span><input type="checkbox" class="switch" id="autoplay" ${settings.autoplay ? 'checked' : ''}></label></div>
   ${releaseWatchHTML()}

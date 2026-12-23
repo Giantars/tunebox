@@ -26,9 +26,9 @@ function homeMixTracks(id) {
 }
 function renderHomeMixes() {
   return `<h2>Mixes from your library</h2><div class="mood-grid" data-section="home-mixes">${Object.entries(HOME_MIXES).map(([id, mix]) => {
-    const tracks = homeMixTracks(id), seen = new Set();
-    const covers = tracks.filter(t => { const key = albumArtworkKey(t) || t.id; if (!hasCover(t) || seen.has(key)) return false; seen.add(key); return true; }).slice(0, 3);
-    return `<button class="mood-card mood-${mix.tone}" data-act="open" data-type="mix" data-id="${id}"><span class="mood-art" aria-hidden="true">${covers.map(t => art(t, 'mood-cover')).join('')}</span><span class="mood-copy"><small>${esc(mix.subtitle)}</small><strong>${mix.title}</strong><span>${tracks.length ? tracks.length + ' songs' : 'Make it yours'} ${icon('play')}</span></span></button>`;
+    const tracks = homeMixTracks(id);
+    const cover = tracks.find(hasCover);
+    return `<button class="mood-card mood-${mix.tone}" data-act="open" data-type="mix" data-id="${id}">${cover ? art(cover, 'mood-cover') : ''}<span class="mood-plate"><span class="meta"><strong>${mix.title}</strong><small>${tracks.length ? tracks.length + ' songs' : 'Make it yours'}</small></span>${icon('play')}</span></button>`;
   }).join('')}</div>`;
 }
 function homePins() { return store.get('homePins', []).filter(p => ['album', 'pl'].includes(p.type)); }
@@ -89,7 +89,7 @@ function playRelease(id) {
 }
 function mixDetailHTML(id) {
   const mix = HOME_MIXES[id], tracks = homeMixTracks(id);
-  return `<section class="mix-intro mood-${mix.tone}"><small>Made from your library</small><p>${mix.description}</p><p class="small">${tracks.length} songs · Tempo matching uses estimates. Your picks always take priority.</p><button class="btn" data-act="mix-edit" data-id="${id}">${icon('plus')}Choose songs</button>${tracks.length ? `<button class="btn" data-act="save-mix" data-id="${id}">Save as playlist</button>` : ''}</section>`;
+  return `<section class="mix-intro"><p>${mix.description}</p><p class="small">Tempo matching uses estimates. Your picks always take priority.</p><button class="btn" data-act="mix-edit" data-id="${id}">${icon('plus')}Choose songs</button>${tracks.length ? `<button class="btn" data-act="save-mix" data-id="${id}">Save as playlist</button>` : ''}</section>`;
 }
 async function setTrackMood(track, id, included) {
   if (!track || !HOME_MIXES[id]) return;

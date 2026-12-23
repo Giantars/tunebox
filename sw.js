@@ -1,7 +1,7 @@
 // App-shell cache so Tunebox opens instantly and works offline.
 // Songs are NOT cached here — they live in IndexedDB (see app.js).
-const VERSION = 'tunebox-v39';
-const SHELL = ['./', 'index.html', 'app.css?v=39', 'app.js?v=39', 'song-swipes.js?v=39', 'home-mixes.js?v=39', 'dom-updates.js?v=39', 'drive-catalog.js?v=39', 'listening.js?v=39', 'lyrics.js?v=39', 'sleep-timer.js?v=39', 'backup.js?v=39', 'glass.js?v=39', 'interactions.js?v=39', 'viewport.js?v=39', 'library.js?v=39', 'artwork-color.js?v=39', 'appearance.js?v=39', 'queue.js?v=39', 'manifest.webmanifest', 'assets/white-forest-photo.webp', 'assets/meteor-horizon.svg', 'assets/zoro-official.webp', 'assets/sophie-stars.webp',
+const VERSION = 'tunebox-v40';
+const SHELL = ['./', 'index.html', 'app.css?v=40', 'app.js?v=40', 'song-swipes.js?v=40', 'home-mixes.js?v=40', 'dom-updates.js?v=40', 'drive-catalog.js?v=40', 'listening.js?v=40', 'lyrics.js?v=40', 'sleep-timer.js?v=40', 'backup.js?v=40', 'glass.js?v=40', 'liquid-glass.js?v=40', 'interactions.js?v=40', 'viewport.js?v=40', 'library.js?v=40', 'artwork-color.js?v=40', 'appearance.js?v=40', 'queue.js?v=40', 'manifest.webmanifest', 'assets/white-forest-photo.webp', 'assets/meteor-horizon.svg', 'assets/zoro-official.webp', 'assets/sophie-stars.webp',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
