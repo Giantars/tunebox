@@ -1622,7 +1622,7 @@ function mosaic(tracks, cls) {
   return `<span class="${cls} mosaic">${covers.map(t => art(t, 'mosaic-cell')).join('')}</span>`;
 }
 function detailBar(buttons = '') {
-  return `<div class="detail-bar"><button class="backbar" data-act="back">${icon('back')}${libraryBackLabel()}</button><span class="detail-tools">${buttons}</span></div>`;
+  return `<div class="detail-bar"><button class="glass-button" data-act="back" aria-label="Back to ${libraryBackLabel()}">${icon('back')}</button>${buttons ? `<span class="detail-tools">${buttons}</span>` : ''}</div>`;
 }
 function playActions(list) {
   return `<div class="play-actions"><button class="btn primary" data-act="play-all" data-list="${esc(list)}">${icon('play')}Play</button><button class="btn" data-act="shuffle-all" data-list="${esc(list)}">${icon('shuffle')}Shuffle</button></div>`;
@@ -1795,7 +1795,7 @@ function viewList() {
   return h;
 }
 function viewSettings() {
-  return `<h1>Settings</h1><p class="small">Tunebox · Version 37</p>
+  return `<h1>Settings</h1><p class="small">Tunebox · Version 38</p>
   ${libraryDownloadHTML()}
   <div class="group"><label class="set-row"><span>Keep the music going<small>When your queue runs low, add songs from your library using artists, favorites and listening history. Offline, use downloads only.</small></span><input type="checkbox" class="switch" id="autoplay" ${settings.autoplay ? 'checked' : ''}></label></div>
   ${releaseWatchHTML()}
