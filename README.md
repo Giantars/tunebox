@@ -112,6 +112,15 @@ Filtering never deletes library metadata or playlist membership; online music
 reappears on reconnection. Queue rows retain their original indices, and playlist
 removal resolves the original entry, so offline edits affect the intended song.
 
+Version 37 redesigns the interface:
+
+- The player, mini player, album, artist and playlist pages take their colour from the song's own cover. It is measured on the device; lightness stays fixed so text remains readable.
+- The cover moves between the mini player and the full player, and swiping down closes the player from where you let go.
+- Album pages show track numbers and link to the artist. Playlists show a collage of their first four covers.
+- Library opens with a plain list, your playlists and a grid of recently added albums.
+- Song lists are quieter, with a moving marker on the song that is playing.
+- Naming, renaming and deleting use in-app dialogs instead of browser pop-ups.
+
 Version 36 adds:
 
 - **Lyrics:** the player's Lyrics button follows the song line by line. Tap a line

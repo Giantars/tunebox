@@ -12,7 +12,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>try{const t=JSON.parse(localStorage.getItem('tb.appearance'));document.documentElement.dataset.theme=['dark','forest','meteor','zoro','sophie'].includes(t)?t:'meteor';document.documentElement.dataset.skyMotion=localStorage.getItem('tb.skyMotion')==='false'?'off':'on'}catch{document.documentElement.dataset.theme='meteor'}</script>
-<link rel="stylesheet" href="app.css?v=36">
+<link rel="stylesheet" href="app.css?v=37">
 <title>Tunebox</title>
 </head>
 <body>
@@ -68,7 +68,7 @@
       <button class="icon mid" data-act="next" data-icon="next" aria-label="Next song"></button>
       <button class="icon toggle" id="btnRepeat" data-act="repeat"><span data-icon="repeat"></span><span class="rep1">1</span></button>
     </div>
-    <div class="np-bottom"><button class="pill" id="btnLyrics" data-act="toggle-lyrics" aria-expanded="false" aria-controls="npLyrics"><span data-icon="lyrics"></span>Lyrics</button><button class="pill" id="btnQueue" data-act="toggle-queue"><span data-icon="queue"></span>Up next</button><button class="pill" id="btnSleep" data-act="sleep-menu" aria-label="Sleep timer"><span data-icon="moon"></span><span id="sleepText"></span></button></div>
+    <div class="np-bottom"><button class="np-tool" id="btnLyrics" data-act="toggle-lyrics" aria-expanded="false" aria-controls="npLyrics"><span data-icon="lyrics"></span>Lyrics</button><button class="np-tool" id="btnSleep" data-act="sleep-menu" aria-label="Sleep timer"><span data-icon="moon"></span><span id="sleepText">Sleep</span></button><button class="np-tool" id="btnQueue" data-act="toggle-queue"><span data-icon="queue"></span>Up next</button></div>
   </div>
 </section>
 
@@ -79,20 +79,21 @@
 <audio id="audio" preload="auto" playsinline></audio>
 <input type="file" id="filepick" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg" multiple hidden>
 <input type="file" id="restorepick" accept="application/json,.json" hidden>
-<script src="dom-updates.js?v=36"></script>
-<script src="viewport.js?v=36"></script>
-<script src="home-mixes.js?v=36"></script>
-<script src="library.js?v=36"></script>
-<script src="appearance.js?v=36"></script>
-<script src="queue.js?v=36"></script>
-<script src="listening.js?v=36"></script>
-<script src="drive-catalog.js?v=36"></script>
-<script src="song-swipes.js?v=36"></script>
-<script src="lyrics.js?v=36"></script>
-<script src="sleep-timer.js?v=36"></script>
-<script src="backup.js?v=36"></script>
-<script src="app.js?v=36"></script>
-<script src="glass.js?v=36"></script>
-<script src="interactions.js?v=36"></script>
+<script src="dom-updates.js?v=37"></script>
+<script src="viewport.js?v=37"></script>
+<script src="home-mixes.js?v=37"></script>
+<script src="artwork-color.js?v=37"></script>
+<script src="library.js?v=37"></script>
+<script src="appearance.js?v=37"></script>
+<script src="queue.js?v=37"></script>
+<script src="listening.js?v=37"></script>
+<script src="drive-catalog.js?v=37"></script>
+<script src="song-swipes.js?v=37"></script>
+<script src="lyrics.js?v=37"></script>
+<script src="sleep-timer.js?v=37"></script>
+<script src="backup.js?v=37"></script>
+<script src="app.js?v=37"></script>
+<script src="glass.js?v=37"></script>
+<script src="interactions.js?v=37"></script>
 </body>
 </html>
