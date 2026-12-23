@@ -112,15 +112,19 @@ Filtering never deletes library metadata or playlist membership; online music
 reappears on reconnection. Queue rows retain their original indices, and playlist
 removal resolves the original entry, so offline edits affect the intended song.
 
+Version 39 makes the glass neutral and clearer, so more of the page shows through the
+tab bar and mini player, and brings back the round play button and separate Lyrics,
+Up next and sleep timer buttons in the player.
+
 Version 38 adds a liquid glass material:
 
-- The tab bar, mini player, back and pin buttons, player tools, menus and messages are clear glass with a lit edge, and the page shows through as it scrolls beneath them.
+- The tab bar, mini player, back and pin buttons, menus and messages are clear glass with a lit edge, and the page shows through as it scrolls beneath them.
 - The glass dims what is behind it, so labels stay readable over bright covers. "Reduce Transparency" on the device switches to solid surfaces.
 - Safari cannot bend the image behind an element, so the glass blurs and lights the edge but does not refract like a native iOS app.
 
 Version 37 redesigns the interface:
 
-- The player, mini player, album, artist and playlist pages take their colour from the song's own cover. It is measured on the device; lightness stays fixed so text remains readable.
+- The player, album, artist and playlist pages take their colour from the song's own cover. It is measured on the device; lightness stays fixed so text remains readable.
 - The cover moves between the mini player and the full player, and swiping down closes the player from where you let go.
 - Album pages show track numbers and link to the artist. Playlists show a collage of their first four covers.
 - Library opens with a plain list, your playlists and a grid of recently added albums.

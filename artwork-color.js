@@ -87,10 +87,8 @@ function paintTints() {
   });
 }
 function tintPlayer() {
-  const track = curTrack();
-  for (const el of [$('#np'), $('#mini')]) {
-    if (!track) { delete el.dataset.tint; setTint(el, null); continue; }
-    if (el.dataset.tint !== track.id) { el.dataset.tint = track.id; if (!hasCover(track)) setTint(el, NEUTRAL_TINT); }
-  }
+  const track = curTrack(), el = $('#np');
+  if (!track) { delete el.dataset.tint; setTint(el, null); return; }
+  if (el.dataset.tint !== track.id) { el.dataset.tint = track.id; if (!hasCover(track)) setTint(el, NEUTRAL_TINT); }
   paintTints();
 }

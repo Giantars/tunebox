@@ -14,7 +14,7 @@ function renderSleepTimer() {
   button.dataset.label = label;
   button.classList.toggle('on', !!label);
   button.setAttribute('aria-label', label ? 'Sleep timer: ' + label : 'Sleep timer');
-  $('#sleepText').textContent = label || 'Sleep';
+  $('#sleepText').textContent = label;
 }
 function setSleepTimer(timer) {
   sleepTimer = timer;

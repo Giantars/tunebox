@@ -845,18 +845,7 @@ body.has-player #view{padding-bottom:calc(var(--dock-bottom) + 160px)}
 .np .seek:focus-visible{outline:2px solid #fff;outline-offset:0;border-radius:8px}
 .np .seek::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(to right,#fff var(--p,0%),#ffffff3d var(--p,0%))}.np .seek::-moz-range-thumb{opacity:0}
 .np .times{font-size:12px;font-weight:500;color:#ffffffc2}
-.np .controls{margin:14px 0 12px}
-.np .controls .big,.np .controls .big:active{background:none;width:80px;height:76px}
-.np .controls .big .ic{width:54px;height:54px}
-.np .controls .mid{width:60px;height:60px}.np .controls .mid .ic{width:38px;height:38px}
 .np .controls .icon:active{background:#ffffff1c}
-.np .toggle{color:#ffffffa8}.np .toggle.on{color:#fff}
-.np .toggle.on::after{content:'';position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:#fff}
-.np-bottom{justify-content:space-between;gap:10px}
-.np-tool{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;border-radius:15px;font-size:11px;font-weight:550;color:#ffffffc2;transition:background .2s,color .2s}
-.np-tool .ic{width:22px;height:22px}
-.np-tool.on{background:#ffffff26;color:#fff}
-#btnSleep:not(.on){width:auto}#btnSleep:not(.on) #sleepText{display:inline}
 .np.lyrics-open .np-shade::after{opacity:.32}
 .np.queue-open .np-shade::after{opacity:.32}
 .np-queue{scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 92%,transparent);mask-image:linear-gradient(#000 92%,transparent)}.np-queue::-webkit-scrollbar{display:none}
@@ -881,7 +870,7 @@ html.player-open,html.player-open body{background:#121214}
 .btn.destructive{background:#d6394c!important;color:#fff!important}
 .toast{border-radius:14px;padding:11px 18px;font-weight:550}
 
-@media(max-height:700px){.np-title{font-size:20px}.np .controls{margin:4px 0}.np .controls .big{width:72px;height:64px}.np .controls .big .ic{width:46px;height:46px}.np-tool{min-height:48px}.np .seek{margin-top:4px}}
+@media(max-height:700px){.np-title{font-size:20px}.np .controls{margin:6px 0}.np .seek{margin-top:4px}}
 @media(max-width:360px){.mood-cover{width:60px;height:60px}.hero.has-cover h1{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.np :is(.np-info,.times,.controls,.np-bottom,.seek){transform:none!important}}
 /* The body clips tall panels, so it is widened to leave room for the cover's shadow. */
@@ -900,15 +889,15 @@ html.player-open,html.player-open body{background:#121214}
    --glass-edge is the light caught by the rim, brightest at two corners.
    ================================================================== */
 :root{
-  --glass:#4a4a5466;--glass-thick:#1f1f25a6;--glass-solid:#26262a;--glass-text:#f7f7fa;
-  --glass-filter:blur(12px) saturate(2) brightness(.42);
-  --glass-edge:inset 1.2px 1.2px 1px -.6px #ffffff8c,inset -1.2px -1.2px 1px -.6px #ffffff52,inset 0 0 0 .5px #ffffff14,inset 0 -10px 16px -12px #ffffff2e;
+  --glass:#80808833;--glass-thick:#1f1f25a6;--glass-solid:#26262a;--glass-text:#f7f7fa;
+  --glass-filter:blur(7px) saturate(1.6) brightness(.5);
+  --glass-edge:inset 1.2px 1.2px 1px -.7px #ffffff66,inset -1.2px -1.2px 1px -.7px #ffffff38,inset 0 0 0 .5px #ffffff12,inset 0 -10px 16px -12px #ffffff1f;
   --glass-drop:0 8px 26px #00000047,0 1px 3px #0000002e;
-  --lens:linear-gradient(160deg,#ffffff30,#ffffff14);--lens-edge:inset .8px .8px .8px -.4px #ffffff80,inset -.8px -.8px .8px -.4px #ffffff45}
-html[data-theme="meteor"]{--glass:#46527866;--glass-thick:#1d2740b3;--glass-solid:#242d43}
-html:is([data-theme="zoro"],[data-theme="sophie"]){--glass:#56466c66;--glass-thick:#292038b3;--glass-solid:#2a2237}
+  --lens:#00000042;--lens-edge:inset 0 0 0 .5px #ffffff14}
+html[data-theme="meteor"]{--glass:#7c86a83a;--glass-thick:#1d2740b3;--glass-solid:#242d43}
+html:is([data-theme="zoro"],[data-theme="sophie"]){--glass:#8c7ca03a;--glass-thick:#292038b3;--glass-solid:#2a2237}
 html[data-theme="forest"]{--glass:#fafcf6ad;--glass-thick:#f7faf3d1;--glass-solid:#f5f8f0;--glass-text:#21352b;
-  --glass-filter:blur(14px) saturate(1.7) brightness(1.12);
+  --glass-filter:blur(8px) saturate(1.5) brightness(1.12);
   --glass-edge:inset 1.2px 1.2px 1px -.6px #fff,inset -1.2px -1.2px 1px -.6px #ffffffd9,inset 0 0 0 .5px #ffffffa6,inset 0 -10px 16px -12px #21352b24;
   --glass-drop:0 8px 26px #1e382529,0 1px 3px #1e38251f;
   --lens:linear-gradient(160deg,#21352b1f,#21352b0f);--lens-edge:inset .8px .8px .8px -.4px #ffffffd9,inset -.8px -.8px .8px -.4px #ffffff99}
@@ -917,27 +906,26 @@ html[data-theme] .np{--glass:#ffffff1a;--glass-solid:#37373d;--glass-text:#fff;-
   --glass-edge:inset 1.2px 1.2px 1px -.6px #ffffff8c,inset -1.2px -1.2px 1px -.6px #ffffff5c,inset 0 0 0 .5px #ffffff1f;--glass-drop:0 6px 20px #0000002e;
   --lens:linear-gradient(160deg,#ffffff3d,#ffffff1f);--lens-edge:inset .8px .8px .8px -.4px #ffffff8c,inset -.8px -.8px .8px -.4px #ffffff4d}
 
-html[data-theme] :is(.tabs,.compact-nav>button,.glass-button,.detail-tools,.profile-button,.np-bottom,.np-top .icon,.toast){
+html[data-theme] :is(.tabs,.compact-nav>button,.glass-button,.detail-tools,.profile-button,.np-top .icon,.toast){
   border:0;color:var(--glass-text);background:var(--glass);box-shadow:var(--glass-edge),var(--glass-drop);
   backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter)}
 
 /* Tab bar: the lens under the current tab swells past the bar while touched. */
 html[data-theme] .tabs{overflow:visible;isolation:isolate}
 html[data-theme] .tabs button{color:var(--glass-text)}
-html[data-theme] :is(.tabs button.on,.tabs.is-touched button.scrub-target,.compact-nav .compact-current){color:color-mix(in srgb,var(--ac) 48%,var(--glass-text))}
+html[data-theme] :is(.tabs button.on,.tabs.is-touched button.scrub-target,.compact-nav .compact-current){color:color-mix(in srgb,var(--ac) 70%,var(--glass-text))}
 html[data-theme] .tab-lens{background:var(--lens);box-shadow:var(--lens-edge)}
 html[data-theme] .tabs.is-touched .tab-lens{background:linear-gradient(160deg,#ffffff47,#ffffff12 45%,#ffffff33);box-shadow:var(--lens-edge),0 6px 18px #0000003d;transform:translateX(var(--lens-x,0px)) scale(calc(var(--lens-sx,1.06) + .04),calc(var(--lens-sy,1.06) + .08))}
 .tabs::before{background:radial-gradient(ellipse 110px 64px at var(--touch-x,50%) 20%,#ffffff2e,transparent)}
 .tabs.is-touched::before{opacity:1}
 .toolbar-pressed:not([data-tab]),.compact-nav>button.toolbar-pressed{transform:scale(1.07)}
 
-/* Mini player: the same glass, stained by the cover. */
-html[data-theme] .mini{border:0;border-radius:28px;box-shadow:var(--glass-edge),var(--glass-drop);backdrop-filter:blur(14px) saturate(1.9) brightness(.55);-webkit-backdrop-filter:blur(14px) saturate(1.9) brightness(.55);
-  background:linear-gradient(100deg,hsl(var(--art-h) var(--art-s) calc(27% * var(--art-l)) / .66),hsl(var(--art-h2) var(--art-s) 18% / .56))}
-html[data-theme="forest"] .mini{--glass-edge:inset 1.2px 1.2px 1px -.6px #ffffff9e,inset -1.2px -1.2px 1px -.6px #ffffff6b,inset 0 0 0 .5px #ffffff26}
+/* Mini player: the same clear glass as the tab bar. */
+html[data-theme] .mini{border:0;border-radius:28px;color:var(--glass-text);--mu:color-mix(in srgb,var(--glass-text) 80%,transparent);background:var(--glass);box-shadow:var(--glass-edge),var(--glass-drop);backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter)}
+.mini .icon{color:inherit}.mini .bar{background:currentColor}
 .mini .art{border-radius:12px}.mini{padding-left:9px}
 .mini .bar{left:26px;bottom:3px;max-width:calc(100% - 52px)}
-.mini{bottom:calc(var(--dock-bottom) + 72px)}body.dock-compact .mini{transform:translateY(72px)}
+.mini{bottom:calc(var(--dock-bottom) + 68px)}
 .dock-shade{background:linear-gradient(transparent,var(--bg))!important;opacity:.5}
 
 /* Page buttons float above the page as it scrolls. */
@@ -952,9 +940,6 @@ html[data-theme="forest"] .mini{--glass-edge:inset 1.2px 1.2px 1px -.6px #ffffff
 
 /* Player */
 .np-top{margin-inline:-6px}.np-top .icon{width:44px;height:44px;border-radius:50%}
-.np-bottom{border-radius:30px;padding:4px;gap:0}
-.np-tool{color:#ffffffde;border-radius:26px}
-.np-tool.on{background:var(--lens);box-shadow:var(--lens-edge)}
 
 /* Buttons that sit on colour */
 .has-cover .play-actions .btn,.continue-icon{border-radius:24px}
@@ -976,11 +961,11 @@ html[data-theme="forest"] .sheet-card{backdrop-filter:blur(30px) saturate(1.6) b
 .toast{border-radius:24px}
 
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  html[data-theme] :is(.tabs,.compact-nav>button,.glass-button,.detail-tools,.profile-button,.np-bottom,.np-top .icon,.toast,.sheet-card){background:var(--glass-solid)}
-  html[data-theme] .mini{background:hsl(var(--art-h) var(--art-s) calc(27% * var(--art-l)))}
+  html[data-theme] :is(.tabs,.compact-nav>button,.glass-button,.detail-tools,.profile-button,.np-top .icon,.toast,.sheet-card){background:var(--glass-solid)}
+  html[data-theme] .mini{background:var(--glass-solid)}
 }
 @media(prefers-reduced-transparency:reduce){
-  html[data-theme] :is(.tabs,.compact-nav>button,.glass-button,.detail-tools,.profile-button,.np-bottom,.np-top .icon,.toast,.sheet-card){background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}
-  html[data-theme] .mini{background:hsl(var(--art-h) var(--art-s) calc(27% * var(--art-l)));backdrop-filter:none;-webkit-backdrop-filter:none}
+  html[data-theme] :is(.tabs,.compact-nav>button,.glass-button,.detail-tools,.profile-button,.np-top .icon,.toast,.sheet-card){background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}
+  html[data-theme] .mini{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 @media(prefers-reduced-motion:reduce){html[data-theme] .tabs.is-touched .tab-lens{transform:translateX(var(--lens-x,0px))}:is(.glass-button,.detail-tools,.profile-button,.np-top .icon):active,.toolbar-pressed{transform:none!important}}
