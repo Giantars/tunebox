@@ -5,7 +5,7 @@
   let tap = null, compatibilityClick = null;
   const scrollTimes = new WeakMap();
   document.addEventListener('scroll', event => {
-    if (event.target instanceof Element) scrollTimes.set(event.target, performance.now());
+    if (event.target instanceof Element && !event.target.dataset.autoScroll) scrollTimes.set(event.target, performance.now());
   }, { capture: true, passive: true });
   const toolbar = '#mainTabs, #mini, #compactNav';
   document.addEventListener('touchstart', event => {
@@ -15,7 +15,7 @@
     const control = event.target.closest('[data-act]');
     if (!control || control.matches(':disabled') || control.closest('[inert]')) return;
     const touch = event.changedTouches[0];
-    const surface = control.closest('#pageScroll, #npQueue');
+    const surface = control.closest('#pageScroll, #npQueue, #npLyrics');
     tap = { control, id: touch.identifier, x: touch.clientX, y: touch.clientY, started: performance.now(),
       surface, scrollTop: surface?.scrollTop, moved: surface && performance.now() - (scrollTimes.get(surface) || -1000) < 200 };
   }, { capture: true, passive: true });

@@ -1,7 +1,7 @@
 // App-shell cache so Tunebox opens instantly and works offline.
 // Songs are NOT cached here — they live in IndexedDB (see app.js).
-const VERSION = 'tunebox-v35';
-const SHELL = ['./', 'index.html', 'app.css?v=35', 'app.js?v=35', 'song-swipes.js?v=35', 'home-mixes.js?v=35', 'dom-updates.js?v=35', 'drive-catalog.js?v=35', 'listening.js?v=35', 'glass.js?v=35', 'interactions.js?v=35', 'viewport.js?v=35', 'library.js?v=35', 'appearance.js?v=35', 'queue.js?v=35', 'manifest.webmanifest', 'assets/white-forest-photo.webp', 'assets/meteor-horizon.svg', 'assets/zoro-official.webp', 'assets/sophie-stars.webp',
+const VERSION = 'tunebox-v36';
+const SHELL = ['./', 'index.html', 'app.css?v=36', 'app.js?v=36', 'song-swipes.js?v=36', 'home-mixes.js?v=36', 'dom-updates.js?v=36', 'drive-catalog.js?v=36', 'listening.js?v=36', 'lyrics.js?v=36', 'sleep-timer.js?v=36', 'backup.js?v=36', 'glass.js?v=36', 'interactions.js?v=36', 'viewport.js?v=36', 'library.js?v=36', 'appearance.js?v=36', 'queue.js?v=36', 'manifest.webmanifest', 'assets/white-forest-photo.webp', 'assets/meteor-horizon.svg', 'assets/zoro-official.webp', 'assets/sophie-stars.webp',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

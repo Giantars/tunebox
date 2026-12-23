@@ -656,3 +656,33 @@ body.search-keyboard #view{padding-bottom:20px}
 .song-swipe-done>.row-content,.song-swipe-returning>.row-content{transition:transform .2s ease-out}
 .in-queue-indicator{display:none;color:var(--ac);flex:0 0 13px}.in-queue-indicator .ic{width:13px;height:13px}.is-queued .in-queue-indicator{display:inline-flex}
 @media(prefers-reduced-motion:reduce){.song-swipe-done>.row-content,.song-swipe-returning>.row-content{transition:none}}
+
+/* Rows outside the screen skip layout and paint until they are scrolled near. */
+#view .list>.row{content-visibility:auto;contain-intrinsic-size:auto 82px}
+
+/* Lyrics take the artwork's place. Only the current line is at full strength. */
+.np-bottom{gap:8px}
+.np-bottom .pill{white-space:nowrap}
+#btnSleep:not(.on){width:44px;padding:0;justify-content:center}#btnSleep:not(.on) #sleepText{display:none}
+.np-lyrics{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;margin:0 -6px 16px;padding:0 6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 88%,transparent)}
+.np-lyrics::-webkit-scrollbar{display:none}
+.lyrics-lines{padding:36px 0 26px}
+.lyric{display:block;width:100%;padding:9px 0;text-align:left;font-size:25px;font-weight:700;line-height:1.24;letter-spacing:-.6px;color:#fff;opacity:.42;overflow-wrap:break-word;touch-action:pan-y;transition:opacity .3s}
+.lyric.now{opacity:1}
+.np-shade::after{content:'';position:absolute;inset:0;background:#0f0f12;opacity:0;transition:opacity .35s}
+.np.lyrics-open .np-shade::after{opacity:.5}
+.lyric:active{opacity:.7}
+.lyric-break{display:flex;gap:7px;padding:16px 0}
+.lyric-break i{width:9px;height:9px;border-radius:50%;background:currentColor}
+.lyrics-plain{padding:36px 0 26px;white-space:pre-wrap;font-size:19px;font-weight:550;line-height:1.55;letter-spacing:-.2px;color:#ffffffdb}
+.lyrics-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:46px;font-size:12px;color:#ffffffa8}
+.lyrics-shift{display:flex;align-items:center;font-variant-numeric:tabular-nums}
+.lyrics-shift output{min-width:52px;text-align:center}
+.lyrics-shift button{width:44px;height:44px;font-size:20px;color:#fff}
+.lyrics-message{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;color:#ffffffb0;font-size:14px}
+.lyrics-message b{font-size:20px;font-weight:650;letter-spacing:-.4px;color:#fff}.lyrics-message p{margin:0;max-width:270px;line-height:1.5}
+.lyrics-message .pill{margin-top:12px;min-height:44px;color:#fff}
+.sheet-title .restore-note{display:block;white-space:normal;line-height:1.5;margin-top:5px}
+@media(max-height:700px){.lyric{font-size:22px;padding:7px 0}}
+@media(max-width:360px){.np-bottom .pill{padding-left:13px;padding-right:13px}}
+@media(prefers-reduced-motion:reduce){.lyric{transition:none}}

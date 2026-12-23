@@ -112,6 +112,29 @@ Filtering never deletes library metadata or playlist membership; online music
 reappears on reconnection. Queue rows retain their original indices, and playlist
 removal resolves the original entry, so offline edits affect the intended song.
 
+Version 36 adds:
+
+- **Lyrics:** the player's Lyrics button follows the song line by line. Tap a line
+  to jump there; scroll freely and it catches up after four seconds. Timing can be
+  nudged per song. Lyrics come from [LRCLIB](https://lrclib.net) (free, no key),
+  which receives the title, artist, album and length of songs you play. Timed lyrics
+  are used only when the length agrees within three seconds; otherwise plain text is
+  shown. Found lyrics are stored in a separate `tunebox-lyrics` database and work
+  offline. Turn lookup off in Settings.
+- **Sleep timer:** 15 to 60 minutes, or the end of the song. Playback progress drives
+  it, since iOS slows ordinary timers while locked. The fade-out needs volume control,
+  which iPhones do not give web pages; there the music simply stops.
+- **Backup:** Settings saves favorites, playlists and play counts to a JSON file.
+  Restoring merges and never removes. Imported files are matched by name and size.
+  Audio, sign-ins and the YouTube key are not included.
+- **Memory:** stored covers load only near the screen and are released when far away
+  (about 200 at most), instead of decoding the whole list at once. Long queues are
+  drawn 60 songs at a time.
+- **Play counts** increase after 30 seconds of listening (or half of a short song),
+  so skips no longer steer Autoplay.
+- **Drive sync** asks before removing a large part of the library, for example when
+  the Drive folder was renamed or emptied.
+
 ## Covers and song names
 
 Automatic catalog lookup resumes for existing Drive songs as well as new imports.

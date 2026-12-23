@@ -2,6 +2,15 @@
 let queueGesture = null, queueDragFrame = 0, queueClickBlock = null;
 function queueGestureActive() { return !!queueGesture && sameQueue(queueGesture); }
 function queueFutureIndices() { return S.queue.map((t, i) => i > S.qi && canBrowseTrack(t) ? i : -1).filter(i => i >= 0); }
+// Long queues are drawn in pages; scrolling near the end adds the next one.
+const QUEUE_PAGE = 60;
+let queueLimit = QUEUE_PAGE;
+function resetQueueLimit() { queueLimit = QUEUE_PAGE; }
+document.querySelector('#npQueue').addEventListener('scroll', () => {
+  const q = $('#npQueue');
+  if (queueGesture || queueLimit >= queueFutureIndices().length || q.scrollTop + q.clientHeight * 2 < q.scrollHeight) return;
+  queueLimit += QUEUE_PAGE; renderQueue();
+}, { passive: true });
 function queueNeighbor(index, direction) { const indices = queueFutureIndices(); return indices[indices.indexOf(index) + direction]; }
 function moveQueuedTrack(from, to) {
   from = Number(from); to = Number(to);
@@ -40,13 +49,13 @@ function queueMoveMenu(index) {
 function renderQueueContent() {
   const current = curTrack(), indices = queueFutureIndices(), count = indices.length;
   const occurrences = new Map();
-  const upcoming = indices.map((i, offset) => {
+  const upcoming = indices.slice(0, queueLimit).map((i, offset) => {
     const t = S.queue[i];
     const occurrence = occurrences.get(t.id) || 0; occurrences.set(t.id, occurrence + 1);
     return `<div class="queue-entry" data-queue-key="${esc(t.id)}:${occurrence}" data-queue-index="${i}"><button class="queue-remove" data-act="queue-remove" data-i="${i}" aria-label="Remove ${esc(t.title)} from queue">Remove</button><div class="queue-row">${row('queue', t, i, 'q-play')}<button class="queue-grip icon" data-act="queue-move" data-i="${i}" aria-label="Reorder ${esc(t.title)}. Drag, or use arrow keys.">${icon('grip')}</button></div>${offset === 0 ? '<span class="queue-next">Next</span>' : ''}</div>`;
   }).join('');
   const showCurrent = current && (canBrowseTrack(current) || engPlaying());
-  return `${showCurrent ? `<div class="queue-heading"><h2>Playing now</h2><span class="small">${S.shuffle ? 'Shuffle on' : ''}</span></div>${row('queue', current, S.qi, 'q-play')}` : ''}<div class="queue-heading"><h2>Up next</h2><span class="small">${count} songs${settings.autoplay && current?.source !== 'youtube' ? ' ? Autoplay on' : ''}</span></div>${count ? `<p class="queue-help small">Tap play to listen. Drag to reorder; swipe to remove.</p><div class="queue-future">${upcoming}</div>` : '<div class="msg">Choose a song’s menu and tap Play next to add it here.</div>'}`;
+  return `${showCurrent ? `<div class="queue-heading"><h2>Playing now</h2><span class="small">${S.shuffle ? 'Shuffle on' : ''}</span></div>${row('queue', current, S.qi, 'q-play')}` : ''}<div class="queue-heading"><h2>Up next</h2><span class="small">${count} songs${settings.autoplay && current?.source !== 'youtube' ? ' · Autoplay on' : ''}</span></div>${count ? `<p class="queue-help small">Tap play to listen. Drag to reorder; swipe to remove.</p><div class="queue-future">${upcoming}</div>` : '<div class="msg">Choose a song’s menu and tap Play next to add it here.</div>'}`;
 }
 function cancelQueueGesture() {
   if (queueDragFrame) cancelAnimationFrame(queueDragFrame);
@@ -87,7 +96,7 @@ document.addEventListener('pointerdown', event => {
   $$('.queue-entry.revealed').forEach(el => { if (el !== entry) el.classList.remove('revealed'); });
   const bounds = entry.getBoundingClientRect(), panel = $('#npQueue').getBoundingClientRect();
   queueGesture = { kind: grip ? 'drag' : 'swipe', pointer: event.pointerId, entry, row: entry.querySelector('.queue-row'),
-    index: Number(entry.dataset.queueIndex), to: Number(entry.dataset.queueIndex), indices: queueFutureIndices(), qi: S.qi, snapshot: S.queue.slice(),
+    index: Number(entry.dataset.queueIndex), to: Number(entry.dataset.queueIndex), indices: queueFutureIndices().slice(0, queueLimit), qi: S.qi, snapshot: S.queue.slice(),
     x: event.clientX, y: event.clientY, startY: event.clientY, scroll: $('#npQueue').scrollTop,
     listTop: $('.queue-future').getBoundingClientRect().top, height: bounds.height,
     panelTop: panel.top, panelBottom: panel.bottom, moved: false, dx: 0 };

@@ -96,7 +96,7 @@ const S = {
   source: ['youtube', 'mine'].includes(store.get('source', 'mine')) ? store.get('source', 'mine') : 'mine',
   q: '', results: [], searching: false, searchErr: '',
   lists: {},
-  showQueue: false, libraryTrail: [],
+  showQueue: false, showLyrics: false, libraryTrail: [],
   restorePos: 0,
 };
 // Replace separately pasted client IDs without removing music or library data.
@@ -115,6 +115,7 @@ const settings = {
   gClientId: GOOGLE_CLIENT_ID,
   gFolder: store.get('gFolder', 'Tunebox'),
   lookup: store.get('lookup', true),
+  lyrics: store.get('lyrics', true),
   appearance: APPEARANCES.includes(store.get('appearance', 'meteor')) ? store.get('appearance', 'meteor') : 'meteor',
   skyMotion: store.get('skyMotion', true),
   wallpaperBrightness: Math.max(35, Math.min(120, Number(store.get('wallpaperBrightness', 100)) || 100)),
@@ -256,9 +257,9 @@ async function ytLoad(t, tok, seek) {
 function onYtState(e) {
   ytState = e.data;
   clearInterval(ytTimer);
-  if (e.data === 1) { ytTimer = setInterval(updateProgress, 500); setStatus(''); }
+  if (e.data === 1) { forgetPastSleepTimer(); ytTimer = setInterval(updateProgress, 500); setStatus(''); }
   if (e.data === 3) setStatus('Loading…');
-  if (e.data === 0 && curIsYT()) next(true);
+  if (e.data === 0 && curIsYT() && !sleepAfterSong()) next(true);
   renderPlayState();
 }
 function onYtError(e) {
@@ -589,9 +590,14 @@ async function driveSync() {
     if (fresh.length) { await DB.putMany('tracks', fresh); fresh.forEach(t => S.tracks.set(t.id, t)); }
     await refreshDriveCatalog(catalogs, true);
     queueRemainingCoverLookups();
+    // A renamed or emptied Drive folder looks the same as deleting its songs. Removing
+    // them also erases downloads, likes and playlist places, so check before a big loss.
+    const known = [...S.tracks.values()].filter(t => t.source === 'drive');
+    const gone = known.filter(t => !seen.has(t.id));
     let removed = 0;
-    for (const t of [...S.tracks.values()]) {
-      if (t.source === 'drive' && !seen.has(t.id)) { await deleteLocal(t); removed++; }
+    if (gone.length <= 10 || gone.length < known.length * .25
+        || confirm(`${gone.length} of your ${known.length} Drive songs are no longer in the "${folder}" folder.\n\nRemove them from Tunebox too? This also deletes their downloads, likes and playlist entries.`)) {
+      for (const t of gone) { await deleteLocal(t); removed++; }
     }
     store.set('gdLastSync', Date.now());
     resumeLibraryDownload();
@@ -913,8 +919,64 @@ async function lookupOne(c) {
 /* ---------------- Artwork ---------------- */
 function artSrc(t) {
   if (artUrls.has(t.id)) return artUrls.get(t.id);
-  if (t.hasArt) loadArt(t.id);
+  if (t.hasArt) requestArt(t.id);
   return navigator.onLine ? t.art || '' : '';
+}
+// Stored covers are full size. Page rows load theirs when they come near the screen,
+// so opening a long list does not decode every cover in the library.
+const ART_KEEP = 160;
+const wantedArt = new Set();
+let artObserver = null, artFlushScheduled = false;
+function requestArt(id) {
+  wantedArt.add(id);
+  if (artFlushScheduled) return;
+  artFlushScheduled = true;
+  queueMicrotask(flushWantedArt); // Runs after the current render has inserted its rows.
+}
+function flushWantedArt() {
+  artFlushScheduled = false;
+  if (!('IntersectionObserver' in window)) { wantedArt.forEach(id => loadArt(id)); wantedArt.clear(); return; }
+  if (artObserver?.root !== pageScroll) {
+    artObserver?.disconnect();
+    artObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        artObserver.unobserve(entry.target);
+        loadArt(entry.target.dataset.tid);
+      }
+    }, { root: pageScroll, rootMargin: '500px 300px' });
+  }
+  const current = curTrack()?.id;
+  if (wantedArt.has(current)) loadArt(current);
+  $$('[data-tid]').forEach(el => {
+    if (!wantedArt.has(el.dataset.tid)) return;
+    if (pageScroll.contains(el)) artObserver.observe(el); else loadArt(el.dataset.tid);
+  });
+  wantedArt.clear();
+}
+// Give back covers of rows far from the screen; they load again on the way back.
+function trimArt() {
+  if (artUrls.size <= ART_KEEP + 40) return;
+  const inUse = new Set(), far = new Map(), height = innerHeight;
+  const retained = retainedSearchView?.fragment.querySelectorAll('img') || [];
+  for (const img of [...document.images, ...retained]) {
+    if (!img.src.startsWith('blob:')) continue;
+    if (img.dataset.tid && pageScroll.contains(img)) {
+      const box = (img.closest('.row') || img).getBoundingClientRect();
+      if (box.bottom < -height || box.top > height * 2) {
+        if (!far.has(img.src)) far.set(img.src, []);
+        far.get(img.src).push(img); continue;
+      }
+    }
+    inUse.add(img.src);
+  }
+  for (const [id, url] of artUrls) {
+    if (artUrls.size <= ART_KEEP) break;
+    if (inUse.has(url) || id === curTrack()?.id) continue;
+    artUrls.delete(id); decodedArtSources.delete(url);
+    for (const img of far.get(url) || []) img.replaceWith(phEl(img, S.tracks.get(id) || { id, title: '?' }));
+    URL.revokeObjectURL(url);
+    if (far.has(url)) requestArt(id);
+  }
 }
 const artLoading = new Map(), artVersions = new Map();
 function loadArt(id, force = false) {
@@ -938,6 +1000,7 @@ function loadArt(id, force = false) {
       const current = curTrack();
       if (current?.id === id) { updatePlayerBackdrop(current, url); updateMediaSession(current); }
       if (previous && previous !== url) URL.revokeObjectURL(previous);
+      trimArt();
       return url;
     } catch { if (url) URL.revokeObjectURL(url); return null; }
   })();
@@ -1109,7 +1172,7 @@ async function playIndex(i, opts = {}) {
 function afterStart(t, i, noSave) {
   S.restorePos = 0;
   t.lastPlayed = Date.now();
-  t.plays = (t.plays || 0) + 1;
+  startListening(t);
   saveTrack(t);
   updateMediaSession(t);
   fillAutoplay();
@@ -1133,6 +1196,7 @@ function next(auto = false) {
   if (auto && S.repeat === 'one') {
     if (curIsYT()) { if (yt) { yt.seekTo(0, true); yt.playVideo(); } }
     else { audio.currentTime = 0; audio.play().catch(() => {}); }
+    startListening(curTrack());
     return;
   }
   fillAutoplay();
@@ -1248,7 +1312,9 @@ audio.addEventListener('waiting', () => {
 audio.addEventListener('playing', () => { clearTimeout(waitTimer); setStatus(''); renderPlayState(); });
 audio.addEventListener('pause', () => { renderPlayState(); saveQueue(); });
 audio.addEventListener('error', () => { if (hasRealSrc()) recover('error'); });
-audio.addEventListener('ended', () => { if (hasRealSrc() && audio.ended) next(true); });
+audio.addEventListener('ended', () => { if (hasRealSrc() && audio.ended && !sleepAfterSong()) next(true); });
+audio.addEventListener('play', forgetPastSleepTimer);
+audio.addEventListener('seeked', () => tickLyrics());
 audio.addEventListener('loadedmetadata', () => {
   const t = curTrack();
   if (t && isFinite(audio.duration) && audio.duration > 0 && Math.abs((t.duration || 0) - audio.duration) > 2) {
@@ -1269,6 +1335,7 @@ function updateProgress() {
     $('#tCur').textContent = fmt(c);
     $('#tDur').textContent = '-' + fmt(Math.max(0, d - c));
   }
+  noteListening(c, d); tickLyrics(); tickSleepTimer();
   const now = Date.now();
   if (now - lastPosSave > 5000) { lastPosSave = now; saveQueue(); }
   if (now - lastMsPos > 1000) { lastMsPos = now; setPositionState(); }
@@ -1456,6 +1523,7 @@ async function deleteLocal(t) {
   await DB.del('blobs', t.id);
   await DB.del('blobs', t.id + '#art');
   await DB.del('tracks', t.id);
+  LyricsDB.del(t.id).catch(() => {});
   S.cached.delete(t.id);
   S.tracks.delete(t.id);
   for (const p of S.playlists) if (p.ids.includes(t.id)) { p.ids = p.ids.filter(x => x !== t.id); await DB.put('playlists', p); }
@@ -1511,6 +1579,8 @@ const ICONS = {
   repeat: ['s', '<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>'],
   heart: ['s', '<path d="M12 20.5s-7.6-4.6-9.4-9.3C1.3 7.7 3.6 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.4 0 5.7 3.2 4.4 6.7-1.8 4.7-9.4 9.3-9.4 9.3z"/>'],
   heartOn: ['f', '<path d="M12 20.5s-7.6-4.6-9.4-9.3C1.3 7.7 3.6 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.4 0 5.7 3.2 4.4 6.7-1.8 4.7-9.4 9.3-9.4 9.3z"/>'],
+  moon: ['s', '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'],
+  lyrics: ['s', '<path d="M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12.5h5"/>'],
   more: ['f', '<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>'],
   down: ['s', '<path d="m6 9 6 6 6-6"/>'],
   back: ['s', '<path d="m15 18-6-6 6-6"/>'],
@@ -1680,7 +1750,7 @@ function viewList() {
   return h;
 }
 function viewSettings() {
-  return `<h1>Settings</h1><p class="small">Tunebox · Version 35</p>
+  return `<h1>Settings</h1><p class="small">Tunebox · Version 36</p>
   ${libraryDownloadHTML()}
   <div class="group"><label class="set-row"><span>Keep the music going<small>When your queue runs low, add songs from your library using artists, favorites and listening history. Offline, use downloads only.</small></span><input type="checkbox" class="switch" id="autoplay" ${settings.autoplay ? 'checked' : ''}></label></div>
   ${releaseWatchHTML()}
@@ -1693,6 +1763,8 @@ function viewSettings() {
     <div class="small" style="margin-bottom:10px">${gdToken() ? 'Connected.' : store.get('gdEver', false) ? 'Signed out (Google sign-ins last about an hour; saved songs still play).' : 'Not connected yet.'}</div>
     <div class="list-head"><button class="btn" data-act="save-gd">Save</button><button class="btn primary" data-act="gd-sync">${gdToken() ? 'Sync now' : 'Connect'}</button></div></div>
   <div class="group"><label class="set-row"><span>Find covers and song names online<small>Drive cover links prepared on your laptop load together when you open Tunebox. Other songs are matched online. Offline covers are saved with downloaded songs.</small></span><input type="checkbox" class="switch" id="lookup" ${settings.lookup ? 'checked' : ''}></label><p class="small" data-lookup-status role="status" aria-live="polite">${esc(lookupStatusText())}</p><button class="btn inline" data-act="retry-lookup" ${settings.lookup ? '' : 'disabled'}>Retry missing covers</button></div>
+  <div class="group"><label class="set-row"><span>Find lyrics online<small>Looks up songs you play by title, artist, album and length at LRCLIB, a free lyrics library. Lyrics found once also work offline.</small></span><input type="checkbox" class="switch" id="lyrics" ${settings.lyrics ? 'checked' : ''}></label></div>
+  ${backupSettingsHTML()}
   <div class="group"><div class="set-head">YouTube key</div>
     <div class="small">Free, no card needed. At <a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a>: create a project, enable <b>YouTube Data API v3</b>, then Credentials, Create credentials, API key. About 100 new searches a day; repeat searches are remembered and cost nothing.</div>
     <input id="ytKey" class="field" placeholder="AIza…" value="${esc(settings.ytKey)}" autocapitalize="off" autocorrect="off" spellcheck="false">
@@ -1789,6 +1861,7 @@ function renderPlayState() {
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
   syncHomeContinue();
   syncQueuedRows();
+  tickLyrics(); syncWakeLock();
 }
 function syncHomeContinue() {
   const card = $('#view .continue-card'), track = curTrack();
@@ -1877,12 +1950,16 @@ function renderPlayer() {
   const lk = $('#npLike');
   lk.innerHTML = icon(liked ? 'heartOn' : 'heart');
   lk.classList.toggle('on', liked);
+  lk.setAttribute('aria-label', liked ? 'Remove from Favorites' : 'Add to Favorites');
+  $('#btnShuffle').setAttribute('aria-pressed', String(S.shuffle));
+  $('#btnRepeat').setAttribute('aria-label', { off: 'Repeat off', all: 'Repeat all', one: 'Repeat this song' }[S.repeat]);
   $('#btnShuffle').classList.toggle('on', S.shuffle);
   const rp = $('#btnRepeat');
   rp.classList.toggle('on', S.repeat !== 'off');
   rp.classList.toggle('one', S.repeat === 'one');
   renderPlayState();
   renderQueue();
+  renderLyrics();
 }
 function renderQueue() {
   if (queueGestureActive() && S.showQueue && $('#np').classList.contains('open')) return;
@@ -1890,13 +1967,15 @@ function renderQueue() {
   const q = $('#npQueue');
   const key = `${curTrack()?.id || ''}|${S.qi}`;
   const position = !q.classList.contains('hidden') && q.dataset.current === key ? q.scrollTop : 0;
+  if (!S.showQueue || q.dataset.current !== key) resetQueueLimit();
   q.dataset.current = key;
-  $('#np').classList.toggle('queue-open', S.showQueue);
+  const panelOpen = S.showQueue || S.showLyrics;
+  $('#np').classList.toggle('queue-open', panelOpen);
   $('#btnQueue').classList.toggle('on', S.showQueue);
   $('#btnQueue').setAttribute('aria-expanded', String(S.showQueue));
   // the YouTube video must stay visible, so it remains above the queue
-  $('#npArtWrap').classList.toggle('hidden', S.showQueue && !curIsYT());
-  $('#npArtWrap').classList.toggle('compact', S.showQueue && curIsYT());
+  $('#npArtWrap').classList.toggle('hidden', panelOpen && !curIsYT());
+  $('#npArtWrap').classList.toggle('compact', panelOpen && curIsYT());
   q.classList.toggle('hidden', !S.showQueue);
   if (!S.showQueue) return;
   S.lists.queue = S.queue;
@@ -1931,12 +2010,14 @@ function syncOverlayState() {
 function openNP() {
   playerReturnFocus = document.activeElement;
   $('#np').classList.add('open'); syncOverlayState();
+  renderLyrics();
   $('#npTop button').focus({ preventScroll: true });
 }
 function closeNP() {
   cancelQueueGesture();
   $('#np').classList.remove('open');
   syncOverlayState();
+  renderLyrics();
   if (playerReturnFocus?.isConnected && !playerReturnFocus.closest('[inert]')) playerReturnFocus.focus({ preventScroll: true });
   if (curIsYT() && engPlaying()) { ytStop(); toast('YouTube songs play while the player is open'); }
 }
@@ -2054,7 +2135,7 @@ function playlistMenu(p) {
 }
 
 /* ---------------- Events ---------------- */
-const PLAY_ACTS = new Set(['play', 'toggle-play', 'play-all', 'shuffle-all', 'q-play', 'next', 'prev', 'resume-current', 'release-play']);
+const PLAY_ACTS = new Set(['play', 'toggle-play', 'play-all', 'shuffle-all', 'q-play', 'next', 'prev', 'resume-current', 'release-play', 'lyric']);
 const actions = {
   'home-pin': el => toggleHomePin(el.dataset.type, el.dataset.id, el.dataset.reference),
   'release-play': el => playRelease(el.dataset.id),
@@ -2090,7 +2171,14 @@ const actions = {
   repeat: () => cycleRepeat(),
   'like-cur': () => toggleLike(curTrack()),
   'np-more': () => trackMenu(curTrack(), {}),
-  'toggle-queue': () => { S.showQueue = !S.showQueue; renderQueue(); },
+  'toggle-queue': () => togglePlayerPanel('queue'),
+  'toggle-lyrics': () => togglePlayerPanel('lyrics'),
+  lyric: el => seekToLyric(+el.dataset.i),
+  'lyrics-shift': el => shiftLyrics(+el.dataset.by),
+  'lyrics-retry': () => { const t = curTrack(); if (t) openLyrics(t, true); },
+  'sleep-menu': () => sleepMenu(),
+  'backup-save': () => saveBackup(),
+  'backup-restore': () => $('#restorepick').click(),
   src: el => { resetPageScroll(); S.source = el.dataset.src === 'youtube' ? 'youtube' : 'mine'; store.set('source', S.source); S.results = []; render(); doSearch(); },
   open: el => {
     if (S.tab === 'library' && S.sub) S.libraryTrail.push({ ...S.sub });
@@ -2177,6 +2265,8 @@ document.addEventListener('change', e => {
     if (settings.lookup) { [...S.tracks.values()].forEach(t => enqueueLookup(t)); pumpLookup(); }
     updateLookupStatus();
   }
+  if (e.target.id === 'lyrics') { settings.lyrics = e.target.checked; store.set('lyrics', settings.lyrics); lyricsView.id = null; }
+  if (e.target.id === 'restorepick') { restoreBackup(e.target.files[0]).finally(() => { e.target.value = ''; }); }
   if (e.target.id === 'filepick') { importFiles(e.target.files).finally(() => { e.target.value = ''; }); }
 });
 const seekEl = $('#seek');
