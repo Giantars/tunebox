@@ -240,8 +240,13 @@ function togglePlayerPanel(name) {
   S.showQueue = name === 'queue' && !S.showQueue;
   renderQueue(); renderLyrics();
 }
-// Once a song is really being listened to, keep its lyrics for offline use.
-function saveLyricsAhead(track) {
+// After 30 seconds of a song, keep its lyrics for offline use.
+let lyricsKeptFor = null;
+function keepLyricsAhead(position) {
+  const current = curTrack();
+  if (!current || lyricsKeptFor === current.id || position < 30) return;
+  lyricsKeptFor = current.id;
+  const track = canon(current);
   if (settings.lyrics && settings.autoSave && navigator.onLine && ownMusic(track)) loadLyrics(track);
 }
 

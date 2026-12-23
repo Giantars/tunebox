@@ -112,55 +112,6 @@ Filtering never deletes library metadata or playlist membership; online music
 reappears on reconnection. Queue rows retain their original indices, and playlist
 removal resolves the original entry, so offline edits affect the intended song.
 
-Version 40 makes the dock one liquid shape:
-
-- The tab bar itself shrinks into the round button, so its colour no longer jumps at the end.
-- In Chrome and Edge the page bends at the rim of the glass. Safari cannot do this, so on iPhone the rim is shaded instead.
-- Mixes show a full cover behind a glass label, and open with a collage and cover colours.
-- Cards, fields and buttons share the rounded shapes and lit edges of the dock.
-
-Version 39 makes the glass neutral and clearer, so more of the page shows through the
-tab bar and mini player, and brings back the round play button and separate Lyrics,
-Up next and sleep timer buttons in the player.
-
-Version 38 adds a liquid glass material:
-
-- The tab bar, mini player, back and pin buttons, menus and messages are clear glass with a lit edge, and the page shows through as it scrolls beneath them.
-- The glass dims what is behind it, so labels stay readable over bright covers. "Reduce Transparency" on the device switches to solid surfaces.
-- Safari cannot bend the image behind an element, so the glass blurs and lights the edge but does not refract like a native iOS app.
-
-Version 37 redesigns the interface:
-
-- The player, album, artist and playlist pages take their colour from the song's own cover. It is measured on the device; lightness stays fixed so text remains readable.
-- The cover moves between the mini player and the full player, and swiping down closes the player from where you let go.
-- Album pages show track numbers and link to the artist. Playlists show a collage of their first four covers.
-- Library opens with a plain list, your playlists and a grid of recently added albums.
-- Song lists are quieter, with a moving marker on the song that is playing.
-- Naming, renaming and deleting use in-app dialogs instead of browser pop-ups.
-
-Version 36 adds:
-
-- **Lyrics:** the player's Lyrics button follows the song line by line. Tap a line
-  to jump there; scroll freely and it catches up after four seconds. Timing can be
-  nudged per song. Lyrics come from [LRCLIB](https://lrclib.net) (free, no key),
-  which receives the title, artist, album and length of songs you play. Timed lyrics
-  are used only when the length agrees within three seconds; otherwise plain text is
-  shown. Found lyrics are stored in a separate `tunebox-lyrics` database and work
-  offline. Turn lookup off in Settings.
-- **Sleep timer:** 15 to 60 minutes, or the end of the song. Playback progress drives
-  it, since iOS slows ordinary timers while locked. The fade-out needs volume control,
-  which iPhones do not give web pages; there the music simply stops.
-- **Backup:** Settings saves favorites, playlists and play counts to a JSON file.
-  Restoring merges and never removes. Imported files are matched by name and size.
-  Audio, sign-ins and the YouTube key are not included.
-- **Memory:** stored covers load only near the screen and are released when far away
-  (about 200 at most), instead of decoding the whole list at once. Long queues are
-  drawn 60 songs at a time.
-- **Play counts** increase after 30 seconds of listening (or half of a short song),
-  so skips no longer steer Autoplay.
-- **Drive sync** asks before removing a large part of the library, for example when
-  the Drive folder was renamed or emptied.
-
 ## Covers and song names
 
 Automatic catalog lookup resumes for existing Drive songs as well as new imports.
@@ -223,3 +174,7 @@ controls. It uses the actual artwork, including asynchronously loaded offline
 covers, with a dark overlay for text contrast. Missing or failed artwork uses a
 neutral background. This requires no cross-origin canvas reads. Reduced motion
 removes the crossfade; reduced transparency keeps the neutral background.
+
+Version 41 is version 35 with one addition: a Lyrics button in the player. Lyrics come
+from LRCLIB, follow the song when timed lyrics exist, and work offline once found. Turn
+the lookup off under "Find lyrics online" in Settings.

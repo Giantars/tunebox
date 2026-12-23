@@ -12,7 +12,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>try{const t=JSON.parse(localStorage.getItem('tb.appearance'));document.documentElement.dataset.theme=['dark','forest','meteor','zoro','sophie'].includes(t)?t:'meteor';document.documentElement.dataset.skyMotion=localStorage.getItem('tb.skyMotion')==='false'?'off':'on'}catch{document.documentElement.dataset.theme='meteor'}</script>
-<link rel="stylesheet" href="app.css?v=40">
+<link rel="stylesheet" href="app.css?v=41">
 <title>Tunebox</title>
 </head>
 <body>
@@ -47,9 +47,9 @@
 <section id="np" class="np" role="dialog" aria-modal="true" aria-label="Now playing" aria-hidden="true" inert>
   <div class="np-background" aria-hidden="true"><img class="np-backdrop" id="npBackdropA" alt="" decoding="async"><img class="np-backdrop" id="npBackdropB" alt="" decoding="async"><div class="np-shade"></div></div>
   <header class="np-top" id="npTop">
-    <button class="icon" data-act="close-np" data-icon="down" aria-label="Close player"></button>
+    <button class="icon" data-act="close-np" data-icon="down"></button>
     <span class="np-src" id="npSrc"></span>
-    <button class="icon" data-act="np-more" data-icon="more" aria-label="More options"></button>
+    <button class="icon" data-act="np-more" data-icon="more"></button>
   </header>
   <div class="np-body">
     <div class="np-art-wrap" id="npArtWrap"><div id="npArt"></div><div id="ytBox" class="yt-box hidden"><div id="ytPlayer"></div></div></div>
@@ -59,16 +59,16 @@
       <div class="meta"><div class="np-title t" id="npTitle"></div><div class="np-artist" id="npArtist"></div></div>
       <button class="icon like" id="npLike" data-act="like-cur" data-icon="heart"></button>
     </div>
-    <input id="seek" aria-label="Song position" class="seek" type="range" min="0" max="1000" value="0" step="1">
+    <input id="seek" class="seek" type="range" min="0" max="1000" value="0" step="1">
     <div class="times"><span id="tCur">0:00</span><span id="npStatus"></span><span id="tDur">0:00</span></div>
     <div class="controls">
-      <button class="icon toggle" id="btnShuffle" data-act="shuffle" data-icon="shuffle" aria-label="Shuffle"></button>
-      <button class="icon mid" data-act="prev" data-icon="prev" aria-label="Previous song"></button>
+      <button class="icon toggle" id="btnShuffle" data-act="shuffle" data-icon="shuffle"></button>
+      <button class="icon mid" data-act="prev" data-icon="prev"></button>
       <button class="icon big" id="npPlay" data-act="toggle-play" data-icon="play"></button>
-      <button class="icon mid" data-act="next" data-icon="next" aria-label="Next song"></button>
+      <button class="icon mid" data-act="next" data-icon="next"></button>
       <button class="icon toggle" id="btnRepeat" data-act="repeat"><span data-icon="repeat"></span><span class="rep1">1</span></button>
     </div>
-    <div class="np-bottom"><button class="pill" id="btnLyrics" data-act="toggle-lyrics" aria-expanded="false" aria-controls="npLyrics"><span data-icon="lyrics"></span>Lyrics</button><button class="pill" id="btnQueue" data-act="toggle-queue"><span data-icon="queue"></span>Up next</button><button class="pill" id="btnSleep" data-act="sleep-menu" aria-label="Sleep timer"><span data-icon="moon"></span><span id="sleepText"></span></button></div>
+    <div class="np-bottom"><button class="pill" id="btnLyrics" data-act="toggle-lyrics" aria-expanded="false" aria-controls="npLyrics"><span data-icon="lyrics"></span>Lyrics</button><button class="pill" id="btnQueue" data-act="toggle-queue"><span data-icon="queue"></span>Up next</button></div>
   </div>
 </section>
 
@@ -78,23 +78,18 @@
 </div>
 <audio id="audio" preload="auto" playsinline></audio>
 <input type="file" id="filepick" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg" multiple hidden>
-<input type="file" id="restorepick" accept="application/json,.json" hidden>
-<script src="dom-updates.js?v=40"></script>
-<script src="viewport.js?v=40"></script>
-<script src="home-mixes.js?v=40"></script>
-<script src="artwork-color.js?v=40"></script>
-<script src="library.js?v=40"></script>
-<script src="appearance.js?v=40"></script>
-<script src="queue.js?v=40"></script>
-<script src="listening.js?v=40"></script>
-<script src="drive-catalog.js?v=40"></script>
-<script src="song-swipes.js?v=40"></script>
-<script src="lyrics.js?v=40"></script>
-<script src="sleep-timer.js?v=40"></script>
-<script src="backup.js?v=40"></script>
-<script src="app.js?v=40"></script>
-<script src="glass.js?v=40"></script>
-<script src="liquid-glass.js?v=40"></script>
-<script src="interactions.js?v=40"></script>
+<script src="dom-updates.js?v=41"></script>
+<script src="viewport.js?v=41"></script>
+<script src="home-mixes.js?v=41"></script>
+<script src="library.js?v=41"></script>
+<script src="appearance.js?v=41"></script>
+<script src="queue.js?v=41"></script>
+<script src="listening.js?v=41"></script>
+<script src="drive-catalog.js?v=41"></script>
+<script src="song-swipes.js?v=41"></script>
+<script src="lyrics.js?v=41"></script>
+<script src="app.js?v=41"></script>
+<script src="glass.js?v=41"></script>
+<script src="interactions.js?v=41"></script>
 </body>
 </html>

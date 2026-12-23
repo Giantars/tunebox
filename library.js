@@ -83,10 +83,9 @@ function musicCollections() {
     const id = keys.filter(k => !k.startsWith('metadata:')).sort()[0] || keys.sort()[0];
     const group = { id, title: mostCommon(members.map(e => e.title)) || 'Singles & other songs',
       artist: mostCommon(members.map(e => e.track.albumArtist || e.albumArtist)) || 'Unknown artist',
-      artistIds: new Set(), tracks: members.map(e => e.track), liked: 0, recent: 0, added: 0 };
+      artistIds: new Set(), tracks: members.map(e => e.track), liked: 0, recent: 0 };
     albums.set(id, group);
     for (const { track, names } of members) {
-      group.added = Math.max(group.added, track.added || 0);
       group.liked += !!track.liked; group.recent = Math.max(group.recent, track.lastPlayed || track.added || 0);
       for (const name of names) {
         const artistId = collectionKey(name);
@@ -143,7 +142,7 @@ function libraryBackLabel() {
 }
 function viewCollections() {
   const groups = musicCollections(), sub = S.sub;
-  let h = detailBar();
+  let h = `<button class="backbar" data-act="back">${icon('back')}${libraryBackLabel()}</button>`;
   if (sub.type === 'albums') {
     const albums = [...groups.albums.values()].sort((a, b) => a.title.localeCompare(b.title));
     return h + `<h1>Albums</h1><p class="library-summary">${albums.length} albums</p>`
@@ -157,8 +156,9 @@ function viewCollections() {
   if (!artist) return h + `<h1>Artist</h1><div class="msg">${navigator.onLine ? 'This artist is no longer in your library.' : 'No songs by this artist are downloaded yet.'}</div>`;
   const list = 'artist:' + sub.id;
   S.lists[list] = artist.tracks;
-  return h + `<header class="hero has-cover"><div class="hero-wash"${tintAttributes(artist.cover)}></div>${art(artist.cover, 'hero-art round')}<h1>${esc(artist.title)}</h1><p class="hero-facts"><span>${artist.albums.length} ${artist.albums.length === 1 ? 'album' : 'albums'}</span><span>${artist.tracks.length} songs</span></p>${playActions(list)}</header>`
-    + `<h2>Albums</h2><div class="cards">${artist.albums.map(albumCard).join('')}</div>`
+  return h + `<header class="collection-heading">${art(artist.cover, 'artist-art')}<div><h1>${esc(artist.title)}</h1><p class="small">${artist.albums.length} albums · ${artist.tracks.length} songs</p></div></header>`
+    + `<div class="list-head"><button class="btn" data-act="play-all" data-list="${esc(list)}">${icon('play')}Play</button><button class="btn" data-act="shuffle-all" data-list="${esc(list)}">${icon('shuffle')}Shuffle</button></div>`
+    + `<h2>Albums</h2><div class="album-grid">${artist.albums.map(albumCard).join('')}</div>`
     + `<h2>Songs</h2>${rows(list, artist.tracks)}`;
 }
 function renderPersonalHome() {
@@ -170,14 +170,14 @@ function renderPersonalHome() {
   document.body.classList.toggle('home-populated', !!(mine.length || current || S.playlists.length));
   S.lists.recentH = recent; S.lists.homeMusic = added;
   let h = `<div class="forest-scene" aria-hidden="true"><img src="assets/white-forest-photo.webp" alt="" decoding="async"></div><header class="home-heading"><div><div class="app-label">Tunebox</div><h1>Home<span class="offline-pill">Offline</span></h1></div><button class="profile-button" data-act="tab" data-tab="settings" aria-label="Open settings">${icon('settings')}</button></header>`;
-  if (current) h += `<button class="continue-card" data-act="resume-current"${tintAttributes(canon(current))}>${art(canon(current), 'art')}<span class="meta"><small>${engPlaying() ? 'Now playing' : 'Continue listening'}</small><span class="t">${esc(current.title)}</span><span class="a">${esc(current.artist)}</span></span><span class="continue-icon">${icon(engPlaying() ? 'queue' : 'play')}</span></button>`;
+  if (current) h += `<button class="continue-card" data-act="resume-current">${art(canon(current), 'art')}<span class="meta"><small>${engPlaying() ? 'Now playing' : 'Continue listening'}</small><span class="t">${esc(current.title)}</span><span class="a">${esc(current.artist)}${!engPlaying() && (engTime() || S.restorePos) > 0 ? ' · ' + fmt(engTime() || S.restorePos) : ''}</span></span><span class="continue-icon">${icon(engPlaying() ? 'queue' : 'play')}</span></button>`;
   h += `<div class="home-shortcuts"><button data-act="open" data-type="liked"><span class="shortcut-art favorite">${icon('heartOn')}</span><span>Favorites<small>${liked} songs</small></span></button><button data-act="open" data-type="offline"><span class="shortcut-art saved">${icon('download')}</span><span>Downloads<small>${saved} on this device</small></span></button></div>`;
   if (!mine.length) h += navigator.onLine ? `<section class="library-setup"><div class="setup-heading">${icon('cloud')}<h2>Your music library</h2></div><p>Add your songs from Google Drive or this device.</p><div class="setup-actions"><button class="btn primary" data-act="gd-sync">Connect & sync</button><button class="btn" data-act="import">Add files</button></div></section>` : `<section class="library-setup"><h2>No downloaded music yet</h2><p>Go online to download songs or playlists, or add files from this device.</p><button class="btn" data-act="import">Add files</button></section>`;
   if (mine.length) h += renderReleaseHighlights(mine) + renderHomeMixes() + renderHomePins(groups, playlists);
   if (recent.length) h += `<h2>Recently played<button class="section-link" data-act="open" data-type="recent">See all</button></h2><div class="recent-grid" data-section="recently-played">${recent.map((t, i) => `<button class="recent-tile" data-track-id="${esc(t.id)}" data-act="play" data-list="recentH" data-i="${i}">${art(t, 'art')}<span class="t">${esc(t.title)}</span></button>`).join('')}</div>`;
   h += renderHomeRediscovery(mine);
   if (favorites.length) h += `<h2>Albums you love</h2><div class="cards" data-section="favorite-albums">${favorites.map(albumCard).join('')}</div>`;
-  if (playlists.length) h += `<h2>Your playlists<button class="section-link" data-act="new-pl">New playlist</button></h2><div class="cards" data-section="home-playlists">${playlists.map(p => { const tracks = visiblePlaylistTracks(p); return `<button class="card playlist-card" data-act="open" data-type="pl" data-id="${esc(p.id)}">${mosaic(tracks, 'card-art')}<span class="t">${esc(p.name)}</span><span class="a">${tracks.length} songs</span></button>`; }).join('')}</div>`;
+  if (playlists.length) h += `<h2>Your playlists<button class="section-link" data-act="new-pl">New playlist</button></h2><div class="cards" data-section="home-playlists">${playlists.map(p => { const tracks = visiblePlaylistTracks(p), t = tracks[0]; return `<button class="card playlist-card" data-act="open" data-type="pl" data-id="${esc(p.id)}">${t ? art(t, 'card-art') : `<span class="card-art playlist-placeholder">${icon('list')}</span>`}<span class="t">${esc(p.name)}</span><span class="a">${tracks.length} songs</span></button>`; }).join('')}</div>`;
   if (added.length) h += `<h2>Recently added<button class="section-link" data-act="tab" data-tab="library">See all</button></h2><div class="album-grid" data-section="recently-added">${added.map((t, i) => `<button class="card" data-track-id="${esc(t.id)}" data-act="play" data-list="homeMusic" data-i="${i}">${art(t, 'card-art')}<span class="t">${esc(t.title)}</span><span class="a">${esc(t.artist)}</span></button>`).join('')}</div>`;
   if (isIOS() && !isStandalone() && !store.get('hideInstall', false)) h += `<div class="banner"><div>For full-screen listening, use Safari's Share menu and choose <b>Add to Home Screen</b>.</div><button class="icon" data-act="hide-install" aria-label="Dismiss">${icon('x')}</button></div>`;
   return h;
@@ -206,7 +206,6 @@ function playlistProgressHTML(p) {
   const errors = s.tracks.filter(t => !S.cached.has(t.id)).map(t => s.job?.failures[t.id] || '');
   const needsAuth = errors.some(message => message === 'DRIVE_AUTH');
   const needsStorage = errors.some(message => /quota|storage/i.test(message));
-  if (complete) return `<p class="saved-note" data-playlist-progress="${esc(p.id)}">${icon('check')}Ready offline</p>`;
   return `<div class="playlist-download" data-playlist-progress="${esc(p.id)}"><div class="download-summary"><span>${esc(s.text)}</span>${s.job && !complete && !s.job.paused && s.active ? `<button class="section-link" data-act="pause-pl" data-id="${esc(p.id)}">Pause</button>` : ''}</div><progress max="${s.total || 1}" value="${s.saved}" aria-label="${esc(p.name)} download progress"></progress>${s.skipped ? `<p class="small">${s.skipped} YouTube or online-only songs stay online.</p>` : ''}${needsAuth ? '<p class="small">Connect Google Drive in Settings, then retry.</p>' : ''}${needsStorage ? '<p class="small">Free some space on this device, then retry.</p>' : ''}<button class="btn" data-act="download-pl" data-id="${esc(p.id)}" ${!s.total || complete || (s.active && !s.job?.paused) ? 'disabled' : ''}>${icon(complete ? 'check' : 'download')}${action}</button>${s.job && !complete ? '<p class="small download-note">Keep Tunebox open while songs download.</p>' : ''}</div>`;
 }
 function refreshPlaylistDownloads() {

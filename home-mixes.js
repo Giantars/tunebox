@@ -25,10 +25,10 @@ function homeMixTracks(id) {
   return selected;
 }
 function renderHomeMixes() {
-  return `<h2>Mixes from your library</h2><div class="mood-grid" data-section="home-mixes">${Object.entries(HOME_MIXES).map(([id, mix]) => {
-    const tracks = homeMixTracks(id);
-    const cover = tracks.find(hasCover);
-    return `<button class="mood-card mood-${mix.tone}" data-act="open" data-type="mix" data-id="${id}">${cover ? art(cover, 'mood-cover') : ''}<span class="mood-plate"><span class="meta"><strong>${mix.title}</strong><small>${tracks.length ? tracks.length + ' songs' : 'Make it yours'}</small></span>${icon('play')}</span></button>`;
+  return `<h2>Find your mood</h2><div class="mood-grid" data-section="home-mixes">${Object.entries(HOME_MIXES).map(([id, mix]) => {
+    const tracks = homeMixTracks(id), seen = new Set();
+    const covers = tracks.filter(t => { const key = albumArtworkKey(t) || t.id; if (!hasCover(t) || seen.has(key)) return false; seen.add(key); return true; }).slice(0, 4);
+    return `<button class="mood-card mood-${mix.tone}" data-act="open" data-type="mix" data-id="${id}"><span class="mood-art" aria-hidden="true">${covers.map(t => art(t, 'mood-cover')).join('')}</span><span class="mood-copy"><small>${esc(mix.subtitle)}</small><strong>${mix.title}</strong><span>${tracks.length ? tracks.length + ' songs' : 'Make it yours'} ${icon('play')}</span></span></button>`;
   }).join('')}</div>`;
 }
 function homePins() { return store.get('homePins', []).filter(p => ['album', 'pl'].includes(p.type)); }
@@ -52,7 +52,7 @@ function toggleHomePin(type, id, reference) {
 }
 function homePinButton(type, id, reference) {
   const active = pinnedHomeItem(type, type === 'album' ? reference : id);
-  return `<button class="icon home-pin${active ? ' on' : ''}" aria-label="${active ? 'Unpin from Home' : 'Pin to Home'}" aria-pressed="${active}" data-act="home-pin" data-type="${type}" data-id="${esc(id)}" data-reference="${esc(reference || '')}">${icon('pin')}</button>`;
+  return `<button class="btn home-pin ${active ? 'on' : ''}" data-act="home-pin" data-type="${type}" data-id="${esc(id)}" data-reference="${esc(reference || '')}">${icon('pin')}${active ? 'Unpin from Home' : 'Pin to Home'}</button>`;
 }
 function renderHomePins(groups, playlists) {
   const entries = homePins().map(pin => {
@@ -62,8 +62,8 @@ function renderHomePins(groups, playlists) {
     }
     const playlist = playlists.find(p => p.id === pin.id);
     if (!playlist) return '';
-    const tracks = visiblePlaylistTracks(playlist);
-    return `<button class="card playlist-card" data-act="open" data-type="pl" data-id="${esc(playlist.id)}">${mosaic(tracks, 'card-art')}<span class="t">${esc(playlist.name)}</span><span class="a">Playlist</span></button>`;
+    const track = visiblePlaylistTracks(playlist)[0];
+    return `<button class="card playlist-card" data-act="open" data-type="pl" data-id="${esc(playlist.id)}">${track ? art(track, 'card-art') : `<span class="card-art playlist-placeholder">${icon('list')}</span>`}<span class="t">${esc(playlist.name)}</span><span class="a">Playlist</span></button>`;
   }).filter(Boolean);
   return entries.length ? `<h2>Pinned for you</h2><div class="cards" data-section="home-pins">${entries.join('')}</div>` : '';
 }
@@ -89,7 +89,7 @@ function playRelease(id) {
 }
 function mixDetailHTML(id) {
   const mix = HOME_MIXES[id], tracks = homeMixTracks(id);
-  return `<section class="mix-intro"><p>${mix.description}</p><p class="small">Tempo matching uses estimates. Your picks always take priority.</p><button class="btn" data-act="mix-edit" data-id="${id}">${icon('plus')}Choose songs</button>${tracks.length ? `<button class="btn" data-act="save-mix" data-id="${id}">Save as playlist</button>` : ''}</section>`;
+  return `<section class="mix-intro mood-${mix.tone}"><small>Made from your library</small><p>${mix.description}</p><p class="small">${tracks.length} songs · Tempo matching uses estimates. Your picks always take priority.</p><button class="btn" data-act="mix-edit" data-id="${id}">${icon('plus')}Choose songs</button>${tracks.length ? `<button class="btn" data-act="save-mix" data-id="${id}">Save as playlist</button>` : ''}</section>`;
 }
 async function setTrackMood(track, id, included) {
   if (!track || !HOME_MIXES[id]) return;
@@ -103,7 +103,7 @@ function moodMenu(track) {
 let mixQuery = '';
 function viewMixEditor(id) {
   if (!HOME_MIXES[id]) return '<h1>Mix unavailable</h1>';
-  return `${detailBar()}<h1>Make it yours</h1><p class="small">Pick songs for ${HOME_MIXES[id].title}. You can change these anytime.</p><input class="field" id="mixQuery" type="search" placeholder="Find a song or artist" value="${esc(mixQuery)}"><div id="mixCandidates"></div>`;
+  return `<button class="backbar" data-act="back">${icon('back')}${HOME_MIXES[id].title}</button><h1>Make it yours</h1><p class="small">Pick songs for ${HOME_MIXES[id].title}. You can change these anytime.</p><input class="field" id="mixQuery" type="search" placeholder="Find a song or artist" value="${esc(mixQuery)}"><div id="mixCandidates"></div>`;
 }
 function renderMixCandidates() {
   const host = $('#mixCandidates'), id = S.sub?.id; if (!host || !HOME_MIXES[id]) return;

@@ -26,24 +26,6 @@ function fillAutoplay() {
   return true;
 }
 
-// A song counts as played after 30 seconds of listening, or half of a short song.
-// Skips no longer count, so recommendations follow what is really heard.
-let listening = null;
-function startListening(track) { listening = track ? { id: track.id, heard: 0, last: null, counted: false } : null; }
-function noteListening(position, duration) {
-  const l = listening, track = curTrack();
-  if (!l || l.counted || !track || l.id !== track.id) return;
-  const step = l.last === null ? 0 : position - l.last;
-  l.last = position;
-  if (step > 0 && step < 3) l.heard += step; // Larger jumps are seeks.
-  if (l.heard < Math.min(30, duration ? duration / 2 : 30)) return;
-  l.counted = true;
-  const saved = canon(track);
-  saved.plays = (saved.plays || 0) + 1;
-  saveTrack(saved);
-  saveLyricsAhead(saved);
-}
-
 // Blob URLs are prepared while audio is still playing. The ended handler can
 // change src and call play on the SAME element without awaiting storage/network.
 const preparedAudio = new Map(), preparingAudio = new Map(), prepareFailures = new Map();

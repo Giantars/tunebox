@@ -135,7 +135,6 @@
   document.addEventListener('scroll', event => {
     if (event.target !== pageScroll) return;
     const y = pageScroll.scrollTop, delta = y - lastY;
-    document.body.classList.toggle('page-scrolled', y > 90);
     scrollingUntil = performance.now() + 200;
     lastY = y;
     if (gesture) { travel = 0; return; }
