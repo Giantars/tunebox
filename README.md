@@ -178,3 +178,5 @@ removes the crossfade; reduced transparency keeps the neutral background.
 Version 41 is version 35 with one addition: a Lyrics button in the player. Lyrics come
 from LRCLIB, follow the song when timed lyrics exist, and work offline once found. Turn
 the lookup off under "Find lyrics online" in Settings.
+
+Version 42 asks before a Drive sync removes many songs at once.

@@ -590,9 +590,14 @@ async function driveSync() {
     if (fresh.length) { await DB.putMany('tracks', fresh); fresh.forEach(t => S.tracks.set(t.id, t)); }
     await refreshDriveCatalog(catalogs, true);
     queueRemainingCoverLookups();
+    // Songs moved out of the Drive folder look the same as deleted ones. Removing them
+    // from Tunebox also erases downloads, likes and playlist places, so check before a big loss.
+    const known = [...S.tracks.values()].filter(t => t.source === 'drive');
+    const gone = known.filter(t => !seen.has(t.id));
     let removed = 0;
-    for (const t of [...S.tracks.values()]) {
-      if (t.source === 'drive' && !seen.has(t.id)) { await deleteLocal(t); removed++; }
+    if (gone.length <= 10 || gone.length < known.length * .25
+        || confirm(`${gone.length} of your ${known.length} Drive songs are no longer in the "${folder}" folder.\n\nTake them out of Tunebox too? Their downloads, likes and playlist places in Tunebox will be lost. Nothing in your Google Drive is changed.\n\nCancel keeps them in Tunebox.`)) {
+      for (const t of gone) { await deleteLocal(t); removed++; }
     }
     store.set('gdLastSync', Date.now());
     resumeLibraryDownload();
@@ -1685,7 +1690,7 @@ function viewList() {
   return h;
 }
 function viewSettings() {
-  return `<h1>Settings</h1><p class="small">Tunebox · Version 41</p>
+  return `<h1>Settings</h1><p class="small">Tunebox · Version 42</p>
   ${libraryDownloadHTML()}
   <div class="group"><label class="set-row"><span>Keep the music going<small>When your queue runs low, add songs from your library using artists, favorites and listening history. Offline, use downloads only.</small></span><input type="checkbox" class="switch" id="autoplay" ${settings.autoplay ? 'checked' : ''}></label></div>
   ${releaseWatchHTML()}
