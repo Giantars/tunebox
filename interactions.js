@@ -15,9 +15,12 @@
     const control = event.target.closest('[data-act]');
     if (!control || control.matches(':disabled') || control.closest('[inert]')) return;
     const touch = event.changedTouches[0];
-    const surface = control.closest('#pageScroll, #npQueue, #npLyrics');
+    // A horizontal shelf can still be gliding even when the page itself is still.
+    const surface = control.closest('#pageScroll, #npQueue, #npLyrics, .sheet-card, #themePreview');
+    const shelf = control.closest('.cards');
+    const moving = el => el && performance.now() - (scrollTimes.get(el) ?? -Infinity) < 200;
     tap = { control, id: touch.identifier, x: touch.clientX, y: touch.clientY, started: performance.now(),
-      surface, scrollTop: surface?.scrollTop, moved: surface && performance.now() - (scrollTimes.get(surface) || -1000) < 200 };
+      surface, scrollTop: surface?.scrollTop, shelf, scrollLeft: shelf?.scrollLeft, moved: moving(surface) || moving(shelf) };
   }, { capture: true, passive: true });
   document.addEventListener('touchmove', event => {
     if (!tap) return;
@@ -33,8 +36,10 @@
     if (event.cancelable) event.preventDefault();
     compatibilityClick = { x: touch.clientX, y: touch.clientY, until: performance.now() + 700 };
     if (pending.moved || performance.now() - pending.started > 600 || Math.hypot(touch.clientX - pending.x, touch.clientY - pending.y) > 6
-        || (pending.surface && pending.surface.scrollTop !== pending.scrollTop)
+        || pending.surface?.scrollTop !== pending.scrollTop || pending.shelf?.scrollLeft !== pending.scrollLeft
         || document.body.classList.contains('queue-gesturing') || !pending.control.isConnected || pending.control.closest('[inert]')) return;
+    // click() skips Safari's normal focus transfer, leaving the keyboard over playback.
+    if (document.activeElement?.id === 'q') document.activeElement.blur();
     pending.control.click();
   }, { capture: true, passive: false });
   document.addEventListener('touchcancel', () => { tap = null; }, { capture: true, passive: true });

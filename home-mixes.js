@@ -1,7 +1,7 @@
 'use strict';
 const HOME_MIXES = {
-  vibing: { title: 'Vibing', subtitle: 'Slow down. Settle in.', tone: 'calm', description: 'A gentler pace, with songs you choose and slower tempo matches.' },
-  party: { title: 'Party', subtitle: 'Turn the energy up.', tone: 'bright', description: 'Faster tempo matches and your own party picks, ready to keep going.' },
+  vibing: { title: 'Vibing', tone: 'calm', description: 'Your picks and slower songs up to 105 BPM.' },
+  party: { title: 'Party', tone: 'bright', description: 'Your picks and faster songs from 115 BPM.' },
 };
 function matchesHomeMix(track, id) {
   if (!HOME_MIXES[id] || !ownMusic(track)) return false;
@@ -25,10 +25,10 @@ function homeMixTracks(id) {
   return selected;
 }
 function renderHomeMixes() {
-  return `<h2>Find your mood</h2><div class="mood-grid" data-section="home-mixes">${Object.entries(HOME_MIXES).map(([id, mix]) => {
+  return `<h2>Your mixes</h2><div class="mood-grid" data-section="home-mixes">${Object.entries(HOME_MIXES).map(([id, mix]) => {
     const tracks = homeMixTracks(id), seen = new Set();
     const covers = tracks.filter(t => { const key = albumArtworkKey(t) || t.id; if (!hasCover(t) || seen.has(key)) return false; seen.add(key); return true; }).slice(0, 4);
-    return `<button class="mood-card mood-${mix.tone}" data-act="open" data-type="mix" data-id="${id}"><span class="mood-art" aria-hidden="true">${covers.map(t => art(t, 'mood-cover')).join('')}</span><span class="mood-copy"><small>${esc(mix.subtitle)}</small><strong>${mix.title}</strong><span>${tracks.length ? tracks.length + ' songs' : 'Make it yours'} ${icon('play')}</span></span></button>`;
+    return `<button class="mood-card mood-${mix.tone}" data-act="open" data-type="mix" data-id="${id}"><span class="mood-art" aria-hidden="true">${covers.map(t => art(t, 'mood-cover')).join('')}</span><span class="mood-copy"><strong>${mix.title}</strong><span>${tracks.length ? tracks.length + ' songs' : 'Choose songs'} ${icon('forward')}</span></span></button>`;
   }).join('')}</div>`;
 }
 function homePins() { return store.get('homePins', []).filter(p => ['album', 'pl'].includes(p.type)); }
@@ -74,22 +74,66 @@ function renderHomeRediscovery(tracks) {
   S.lists.rediscover = picks;
   return picks.length ? `<h2>Out of rotation<span class="section-note">Worth another listen</span></h2><div class="recent-grid" data-section="home-rediscover">${picks.map((t, i) => `<button class="recent-tile" data-track-id="${esc(t.id)}" data-act="play" data-list="rediscover" data-i="${i}">${art(t, 'art')}<span class="t">${esc(t.title)}</span></button>`).join('')}</div>` : '';
 }
-function renderReleaseHighlights(tracks) {
+// Use the same album identity, credits and order as Library, even offline.
+function renderReleaseHighlights(groups) {
   const cutoff = Date.now() - 30 * 864e5;
-  const releases = tracks.filter(t => ownMusic(t) && t.releaseDiscoveredAt > cutoff && t.releaseArtist)
-    .sort((a, b) => b.releaseDiscoveredAt - a.releaseDiscoveredAt);
-  const seen = new Set(), picks = releases.filter(t => { const key = t.catalogAlbumId || t.id; if (seen.has(key)) return false; seen.add(key); return true; }).slice(0, 4);
-  return picks.length ? `<h2>Fresh from your artists</h2><div class="release-highlights" data-section="new-releases">${picks.map(t => `<button class="release-highlight" data-act="release-play" data-id="${esc(t.id)}">${art(t, 'art')}<span class="meta"><small>New from ${esc(t.releaseArtist)}</small><strong>${esc(t.album || t.title)}</strong><span>Play now ${icon('play')}</span></span></button>`).join('')}</div>` : '';
+  const releases = [], added = [];
+  for (const album of groups.albums.values()) {
+    let newest = 0, release;
+    for (const track of album.tracks) {
+      newest = Math.max(newest, track.added || 0);
+      if (track.releaseArtist && track.releaseDiscoveredAt > cutoff && (!release || track.releaseDiscoveredAt > release.releaseDiscoveredAt)) release = track;
+    }
+    if (release) releases.push({ album, date: release.releaseDiscoveredAt, artist: release.releaseArtist });
+    else added.push({ album, date: newest, artist: album.artist });
+  }
+  const picks = (releases.length ? releases : added).sort((a, b) => b.date - a.date).slice(0, 5);
+  if (!picks.length) return '';
+  const label = releases.length ? 'New release' : 'In your library';
+  return `<section class="spotlight" aria-label="${releases.length ? 'New releases' : 'Featured music'}">
+    <div class="cards record-shelf" data-section="new-releases">${picks.map(({ album, artist }) => {
+      const t = album.cover, title = album.tracks.length === 1 && !t.album ? t.title : album.title;
+      return `<article class="record" data-reference="${esc(t.id)}" data-type="feature" data-id="${esc(album.id)}">
+        <button class="record-open" data-act="open" data-type="album" data-id="${esc(album.id)}" data-reference="${esc(t.id)}" aria-label="View ${esc(title)} by ${esc(artist)}">
+          <span class="record-light" aria-hidden="true">${art(t, 'record-color')}</span>
+          <span class="sleeve" aria-hidden="true"><span class="disc">${art(t, 'label-art')}</span>${art(t, 'sleeve-art')}</span>
+          <span class="record-copy"><small>${label}</small><strong>${esc(title)}</strong><span>${esc(artist)}</span></span>
+        </button>
+        <button class="record-play" data-act="release-play" data-id="${esc(album.id)}" data-reference="${esc(t.id)}" aria-label="Play ${esc(title)}">${icon('play')}</button>
+      </article>`;
+    }).join('')}</div>
+    ${picks.length > 1 ? `<div class="record-pages">${picks.map(({ album }, i) => `<button data-act="feature-page" data-i="${i}" aria-label="Show ${esc(album.title)}" aria-current="${i === 0}"></button>`).join('')}</div>` : ''}
+  </section>`;
 }
-function playRelease(id) {
-  const track = S.tracks.get(id); if (!track || !canBrowseTrack(track)) return;
-  const tracks = visibleLibraryTracks().filter(t => t.id === id || (track.catalogAlbumId && t.catalogAlbumId === track.catalogAlbumId))
-    .sort((a, b) => (parseInt(a.discNumber) || 1) - (parseInt(b.discNumber) || 1) || (parseInt(a.trackNumber) || 0) - (parseInt(b.trackNumber) || 0));
-  playList(tracks, 0);
+function playRelease(el) {
+  const album = resolveMusicCollection(musicCollections().albums, { ...el.dataset });
+  if (album) playList(album.tracks, 0);
 }
-function mixDetailHTML(id) {
-  const mix = HOME_MIXES[id], tracks = homeMixTracks(id);
-  return `<section class="mix-intro mood-${mix.tone}"><small>Made from your library</small><p>${mix.description}</p><p class="small">${tracks.length} songs · Tempo matching uses estimates. Your picks always take priority.</p><button class="btn" data-act="mix-edit" data-id="${id}">${icon('plus')}Choose songs</button>${tracks.length ? `<button class="btn" data-act="save-mix" data-id="${id}">Save as playlist</button>` : ''}</section>`;
+function showFeature(i) {
+  const shelf = $('.record-shelf'), card = shelf?.children[i];
+  if (!card) return;
+  const left = card.offsetLeft - shelf.firstElementChild.offsetLeft;
+  shelf.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+}
+function syncFeaturePage(shelf) {
+  if (shelf.children.length < 2) return;
+  const width = shelf.children[1].offsetLeft - shelf.children[0].offsetLeft;
+  const index = Math.max(0, Math.min(shelf.children.length - 1, Math.round(shelf.scrollLeft / width)));
+  const dots = shelf.nextElementSibling?.children;
+  if (dots && dots[index]?.getAttribute('aria-current') !== 'true') {
+    [...dots].forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
+  }
+}
+document.addEventListener('scroll', event => {
+  if (event.target.classList?.contains('record-shelf')) syncFeaturePage(event.target);
+}, { capture: true, passive: true });
+function mixDetailHTML(id, tracks) {
+  const mix = HOME_MIXES[id];
+  return `<section class="mix-intro mood-${mix.tone}">
+    <strong>${tracks.length} ${tracks.length === 1 ? 'song' : 'songs'}</strong>
+    <p>${mix.description} Tempo is estimated.</p>
+    <div><button class="btn" data-act="mix-edit" data-id="${id}">${icon('plus')}Choose songs</button>${tracks.length ? `<button class="btn" data-act="save-mix" data-id="${id}">Save as playlist</button>` : ''}</div>
+  </section>`;
 }
 async function setTrackMood(track, id, included) {
   if (!track || !HOME_MIXES[id]) return;

@@ -16,7 +16,7 @@ function realArtistName(value) {
 }
 function splitArtistCredit(value, protectedNames = []) {
   let text = String(value || '').trim();
-  if (!text) return [];
+  if (!realArtistName(text)) return [];
   // Catalog credits can explicitly identify a band whose name contains punctuation.
   const held = [];
   for (const name of [...new Set(['AC/DC', 'Earth, Wind & Fire', 'Tyler, The Creator', 'Florence + The Machine', 'Bigflo & Oli', 'Young T & Bugsey', ...protectedNames])].sort((a, b) => b.length - a.length)) {
@@ -38,6 +38,9 @@ function trackArtistNames(track, protectedNames = [], split = value => splitArti
 }
 function albumArtworkKey(track) {
   if (track.coverKey) return 'image:' + track.coverKey;
+  return remoteArtworkKey(track);
+}
+function remoteArtworkKey(track) {
   if (!track.art || !/^https?:\/\//i.test(track.art)) return '';
   try {
     const url = new URL(track.art);
@@ -48,9 +51,17 @@ function albumArtworkKey(track) {
     return 'art:' + url.host.toLowerCase() + url.pathname + (url.searchParams.size ? '?' + url.searchParams.toString() : '');
   } catch { return ''; }
 }
+// Home and Library share the same groups. Track objects are edited in place,
+// so compare the fields that determine membership, labels, order and artwork.
+const collectionFields = ['title', 'artist', 'artistCredits', 'album', 'albumArtist', 'catalogAlbumId',
+  'coverKey', 'art', 'artFailed', 'hasArt', 'metadataSource', 'trackNumber', 'discNumber', 'liked', 'lastPlayed', 'added'];
+let collectionCache = null;
 function musicCollections() {
-  const albums = new Map(), artists = new Map();
   const tracks = [...S.tracks.values()].filter(t => ownMusic(t) && canBrowseTrack(t));
+  if (collectionCache && tracks.length === collectionCache.tracks.length &&
+      tracks.every((track, i) => track === collectionCache.tracks[i] &&
+        collectionFields.every((field, j) => track[field] === collectionCache.fields[i][j]))) return collectionCache.groups;
+  const albums = new Map(), artists = new Map();
   const protectedNames = [...new Set(tracks.flatMap(t => Array.isArray(t.artistCredits) ? t.artistCredits.map(a => typeof a === 'string' ? a : a?.name).filter(Boolean) : []))]
     .filter(name => /[;,/\\&+]|\s(?:and|x|with)\s/i.test(name));
   const creditCache = new Map();
@@ -60,7 +71,10 @@ function musicCollections() {
     const albumArtist = /^(?:various(?: artists)?|va)$/i.test(String(track.albumArtist || '').trim()) ? 'Various Artists'
       : split(track.albumArtist)[0] || names[0] || 'Unknown artist';
     const title = String(track.album || '').replace(/\s+-\s+(?:Single|EP)$/i, '').trim();
-    const keys = [albumArtworkKey(track), track.catalogAlbumId ? 'release:' + track.catalogAlbumId : '',
+    // The verified Drive URL links downloaded covers to their streaming copies.
+    // Do not join by a guessed online cover when the embedded image is known.
+    const remoteAlias = track.coverKey && track.metadataSource === 'drive-catalog' ? remoteArtworkKey(track) : '';
+    const keys = [albumArtworkKey(track), remoteAlias, track.catalogAlbumId ? 'release:' + track.catalogAlbumId : '',
       'metadata:' + JSON.stringify([collectionKey(albumArtist), collectionKey(title)])].filter(Boolean);
     return { track, names, albumArtist, title, keys };
   });
@@ -105,7 +119,9 @@ function musicCollections() {
     artist.albums.sort((a, b) => a.title.localeCompare(b.title));
     artist.cover = artist.tracks.find(hasCover) || artist.tracks[0];
   }
-  return { albums, artists };
+  const groups = { albums, artists };
+  collectionCache = { tracks, fields: tracks.map(t => collectionFields.map(key => t[key])), groups };
+  return groups;
 }
 async function coverFingerprint(bytes) {
   if (!crypto.subtle) return '';
@@ -138,6 +154,8 @@ function resolveMusicCollection(map, sub) {
 }
 function libraryBackLabel() {
   const parent = S.libraryTrail?.[S.libraryTrail.length - 1];
+  if (parent?.origin === 'home') return 'Home';
+  if (parent?.origin === 'search') return 'Search';
   return parent?.type === 'albums' ? 'Albums' : parent?.type === 'artists' ? 'Artists' : parent?.type === 'artist' ? 'Artist' : 'Library';
 }
 function viewCollections() {
@@ -161,24 +179,39 @@ function viewCollections() {
     + `<h2>Albums</h2><div class="album-grid">${artist.albums.map(albumCard).join('')}</div>`
     + `<h2>Songs</h2>${rows(list, artist.tracks)}`;
 }
+function recentlyAddedTracks() {
+  return visibleLibraryTracks().filter(ownMusic).sort((a, b) => (b.added || 0) - (a.added || 0));
+}
 function renderPersonalHome() {
-  const all = visibleLibraryTracks(), mine = all.filter(ownMusic), groups = musicCollections(), playlists = visiblePlaylists();
-  const current = canBrowseTrack(curTrack()) ? curTrack() : null, recent = all.filter(t => t.lastPlayed && t.id !== current?.id).sort((a, b) => b.lastPlayed - a.lastPlayed).slice(0, 6);
-  const added = mine.slice().sort((a, b) => (b.added || 0) - (a.added || 0)).slice(0, 4);
+  const all = visibleLibraryTracks(), mine = recentlyAddedTracks(), groups = musicCollections(), playlists = visiblePlaylists();
+  const recent = all.filter(t => t.lastPlayed && t.id !== curTrack()?.id).sort((a, b) => b.lastPlayed - a.lastPlayed).slice(0, 10);
   const favorites = [...groups.albums.values()].filter(a => a.liked).sort((a, b) => b.liked - a.liked || b.recent - a.recent).slice(0, 6);
   const saved = all.filter(isDownloadedTrack).length, liked = all.filter(t => t.liked).length;
-  document.body.classList.toggle('home-populated', !!(mine.length || current || S.playlists.length));
-  S.lists.recentH = recent; S.lists.homeMusic = added;
-  let h = `<div class="forest-scene" aria-hidden="true"><img src="assets/white-forest-photo.webp" alt="" decoding="async"></div><header class="home-heading"><div><div class="app-label">Tunebox</div><h1>Home<span class="offline-pill">Offline</span></h1></div><button class="profile-button" data-act="tab" data-tab="settings" aria-label="Open settings">${icon('settings')}</button></header>`;
-  if (current) h += `<button class="continue-card" data-act="resume-current">${art(canon(current), 'art')}<span class="meta"><small>${engPlaying() ? 'Now playing' : 'Continue listening'}</small><span class="t">${esc(current.title)}</span><span class="a">${esc(current.artist)}${!engPlaying() && (engTime() || S.restorePos) > 0 ? ' · ' + fmt(engTime() || S.restorePos) : ''}</span></span><span class="continue-icon">${icon(engPlaying() ? 'queue' : 'play')}</span></button>`;
-  h += `<div class="home-shortcuts"><button data-act="open" data-type="liked"><span class="shortcut-art favorite">${icon('heartOn')}</span><span>Favorites<small>${liked} songs</small></span></button><button data-act="open" data-type="offline"><span class="shortcut-art saved">${icon('download')}</span><span>Downloads<small>${saved} on this device</small></span></button></div>`;
-  if (!mine.length) h += navigator.onLine ? `<section class="library-setup"><div class="setup-heading">${icon('cloud')}<h2>Your music library</h2></div><p>Add your songs from Google Drive or this device.</p><div class="setup-actions"><button class="btn primary" data-act="gd-sync">Connect & sync</button><button class="btn" data-act="import">Add files</button></div></section>` : `<section class="library-setup"><h2>No downloaded music yet</h2><p>Go online to download songs or playlists, or add files from this device.</p><button class="btn" data-act="import">Add files</button></section>`;
-  if (mine.length) h += renderReleaseHighlights(mine) + renderHomeMixes() + renderHomePins(groups, playlists);
-  if (recent.length) h += `<h2>Recently played<button class="section-link" data-act="open" data-type="recent">See all</button></h2><div class="recent-grid" data-section="recently-played">${recent.map((t, i) => `<button class="recent-tile" data-track-id="${esc(t.id)}" data-act="play" data-list="recentH" data-i="${i}">${art(t, 'art')}<span class="t">${esc(t.title)}</span></button>`).join('')}</div>`;
+  document.body.classList.toggle('home-populated', !!mine.length);
+  const heading = (label, type) => `<h2>${label}<button class="section-link" data-act="open" data-type="${type}">See all</button></h2>`;
+  let h = `<div class="forest-scene" aria-hidden="true"><img src="assets/white-forest-photo.webp" alt="" decoding="async"></div><header class="home-heading"><div><div class="app-label">${icon('wave')}Tunebox</div><h1>Home<span class="offline-pill">Offline</span></h1></div><button class="profile-button" data-act="tab" data-tab="settings" aria-label="Open settings">${icon('settings')}</button></header>`;
+  if (mine.length) h += renderReleaseHighlights(groups);
+  else h += `<section class="library-setup">
+    <div class="empty-vinyl" aria-hidden="true"><span class="disc">${icon('wave')}</span></div>
+    <h2>${navigator.onLine ? 'Your music, on Tunebox' : 'No downloads yet'}</h2>
+    <p>${navigator.onLine ? 'Connect your Google Drive or choose music files on this device.' : 'Go online to save music, or add files from this device.'}</p>
+    <div class="setup-actions">${navigator.onLine ? '<button class="btn primary" data-act="gd-sync">Connect Drive</button>' : ''}<button class="btn" data-act="import">Add files</button></div>
+  </section>`;
+  h += `<div class="home-shortcuts"><button data-act="open" data-type="liked">${icon('heartOn')}Favorites<small data-home-count="liked">${liked}</small></button><button data-act="open" data-type="offline">${icon('download')}Downloads<small data-home-count="offline">${saved}</small></button></div>`;
+  if (mine.length) h += renderHomePins(groups, playlists);
+  if (recent.length) {
+    S.lists.recentH = recent;
+    h += heading('Recently played', 'recent') + `<div class="cards" data-section="recently-played">${recent.map((t, i) => `<button class="card" data-track-id="${esc(t.id)}" data-act="play" data-list="recentH" data-i="${i}">${art(t, 'card-art')}<span class="t">${esc(t.title)}</span><span class="a">${esc(t.artist)}</span></button>`).join('')}</div>`;
+  }
+  if (mine.length) {
+    h += heading('Recently added', 'added') + `<section data-section="recently-added">${rows('homeMusic', mine.slice(0, 4))}</section>`;
+    // Keep the entire sequence available for playback, even from the four previews.
+    S.lists.homeMusic = mine;
+    h += renderHomeMixes();
+  }
   h += renderHomeRediscovery(mine);
   if (favorites.length) h += `<h2>Albums you love</h2><div class="cards" data-section="favorite-albums">${favorites.map(albumCard).join('')}</div>`;
   if (playlists.length) h += `<h2>Your playlists<button class="section-link" data-act="new-pl">New playlist</button></h2><div class="cards" data-section="home-playlists">${playlists.map(p => { const tracks = visiblePlaylistTracks(p), t = tracks[0]; return `<button class="card playlist-card" data-act="open" data-type="pl" data-id="${esc(p.id)}">${t ? art(t, 'card-art') : `<span class="card-art playlist-placeholder">${icon('list')}</span>`}<span class="t">${esc(p.name)}</span><span class="a">${tracks.length} songs</span></button>`; }).join('')}</div>`;
-  if (added.length) h += `<h2>Recently added<button class="section-link" data-act="tab" data-tab="library">See all</button></h2><div class="album-grid" data-section="recently-added">${added.map((t, i) => `<button class="card" data-track-id="${esc(t.id)}" data-act="play" data-list="homeMusic" data-i="${i}">${art(t, 'card-art')}<span class="t">${esc(t.title)}</span><span class="a">${esc(t.artist)}</span></button>`).join('')}</div>`;
   if (isIOS() && !isStandalone() && !store.get('hideInstall', false)) h += `<div class="banner"><div>For full-screen listening, use Safari's Share menu and choose <b>Add to Home Screen</b>.</div><button class="icon" data-act="hide-install" aria-label="Dismiss">${icon('x')}</button></div>`;
   return h;
 }

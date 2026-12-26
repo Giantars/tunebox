@@ -1,7 +1,7 @@
 // App-shell cache so Tunebox opens instantly and works offline.
 // Songs are NOT cached here — they live in IndexedDB (see app.js).
-const VERSION = 'tunebox-v42';
-const SHELL = ['./', 'index.html', 'app.css?v=42', 'app.js?v=42', 'song-swipes.js?v=42', 'home-mixes.js?v=42', 'dom-updates.js?v=42', 'drive-catalog.js?v=42', 'listening.js?v=42', 'lyrics.js?v=42', 'glass.js?v=42', 'interactions.js?v=42', 'viewport.js?v=42', 'library.js?v=42', 'appearance.js?v=42', 'queue.js?v=42', 'manifest.webmanifest', 'assets/white-forest-photo.webp', 'assets/meteor-horizon.svg', 'assets/zoro-official.webp', 'assets/sophie-stars.webp',
+const VERSION = 'tunebox-v43';
+const SHELL = ['./', 'index.html', 'app.css?v=43', 'player-ui.css?v=43', 'app.js?v=43', 'song-swipes.js?v=43', 'home-mixes.js?v=43', 'dom-updates.js?v=43', 'drive-catalog.js?v=43', 'listening.js?v=43', 'lyrics.js?v=43', 'glass.js?v=43', 'interactions.js?v=43', 'viewport.js?v=43', 'library.js?v=43', 'appearance.js?v=43', 'queue.js?v=43', 'manifest.webmanifest', 'assets/white-forest-photo.webp', 'assets/meteor-horizon.svg', 'assets/zoro-official.webp', 'assets/sophie-stars.webp',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -37,12 +37,9 @@ self.addEventListener('fetch', e => {
   }
   e.respondWith(caches.open(VERSION).then(async cache => {
     const hit = await cache.match(key);
-    const net = fetch(req).then(r => {
-      if (r && r.ok && r.type === 'basic') cache.put(key, r.clone());
-      return r;
-    }).catch(() => null);
-    if (hit) { e.waitUntil(net); return hit; }
-    const r = await net;
+    if (hit) return hit;
+    const r = await fetch(req).catch(() => null);
+    if (r?.ok && r.type === 'basic') await cache.put(key, r.clone()).catch(() => {});
     return r || new Response('Offline', { status: 503 });
   }));
 });

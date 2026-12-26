@@ -12,7 +12,8 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>try{const t=JSON.parse(localStorage.getItem('tb.appearance'));document.documentElement.dataset.theme=['dark','forest','meteor','zoro','sophie'].includes(t)?t:'meteor';document.documentElement.dataset.skyMotion=localStorage.getItem('tb.skyMotion')==='false'?'off':'on'}catch{document.documentElement.dataset.theme='meteor'}</script>
-<link rel="stylesheet" href="app.css?v=42">
+<link rel="stylesheet" href="app.css?v=43">
+<link rel="stylesheet" href="player-ui.css?v=43">
 <title>Tunebox</title>
 </head>
 <body>
@@ -47,9 +48,9 @@
 <section id="np" class="np" role="dialog" aria-modal="true" aria-label="Now playing" aria-hidden="true" inert>
   <div class="np-background" aria-hidden="true"><img class="np-backdrop" id="npBackdropA" alt="" decoding="async"><img class="np-backdrop" id="npBackdropB" alt="" decoding="async"><div class="np-shade"></div></div>
   <header class="np-top" id="npTop">
-    <button class="icon" data-act="close-np" data-icon="down"></button>
-    <span class="np-src" id="npSrc"></span>
-    <button class="icon" data-act="np-more" data-icon="more"></button>
+    <button class="icon" data-act="close-np" data-icon="down" aria-label="Close player"></button>
+    <span class="np-heading"><span class="np-src" id="npSrc"></span><strong id="npAlbum"></strong></span>
+    <button class="icon" data-act="np-more" data-icon="more" aria-label="Song options"></button>
   </header>
   <div class="np-body">
     <div class="np-art-wrap" id="npArtWrap"><div id="npArt"></div><div id="ytBox" class="yt-box hidden"><div id="ytPlayer"></div></div></div>
@@ -59,13 +60,13 @@
       <div class="meta"><div class="np-title t" id="npTitle"></div><div class="np-artist" id="npArtist"></div></div>
       <button class="icon like" id="npLike" data-act="like-cur" data-icon="heart"></button>
     </div>
-    <input id="seek" class="seek" type="range" min="0" max="1000" value="0" step="1">
+    <input id="seek" class="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Playback position">
     <div class="times"><span id="tCur">0:00</span><span id="npStatus"></span><span id="tDur">0:00</span></div>
     <div class="controls">
-      <button class="icon toggle" id="btnShuffle" data-act="shuffle" data-icon="shuffle"></button>
-      <button class="icon mid" data-act="prev" data-icon="prev"></button>
+      <button class="icon toggle" id="btnShuffle" data-act="shuffle" data-icon="shuffle" aria-label="Shuffle"></button>
+      <button class="icon mid" data-act="prev" data-icon="prev" aria-label="Previous song"></button>
       <button class="icon big" id="npPlay" data-act="toggle-play" data-icon="play"></button>
-      <button class="icon mid" data-act="next" data-icon="next"></button>
+      <button class="icon mid" data-act="next" data-icon="next" aria-label="Next song"></button>
       <button class="icon toggle" id="btnRepeat" data-act="repeat"><span data-icon="repeat"></span><span class="rep1">1</span></button>
     </div>
     <div class="np-bottom"><button class="pill" id="btnLyrics" data-act="toggle-lyrics" aria-expanded="false" aria-controls="npLyrics"><span data-icon="lyrics"></span>Lyrics</button><button class="pill" id="btnQueue" data-act="toggle-queue"><span data-icon="queue"></span>Up next</button></div>
@@ -78,18 +79,18 @@
 </div>
 <audio id="audio" preload="auto" playsinline></audio>
 <input type="file" id="filepick" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg" multiple hidden>
-<script src="dom-updates.js?v=42"></script>
-<script src="viewport.js?v=42"></script>
-<script src="home-mixes.js?v=42"></script>
-<script src="library.js?v=42"></script>
-<script src="appearance.js?v=42"></script>
-<script src="queue.js?v=42"></script>
-<script src="listening.js?v=42"></script>
-<script src="drive-catalog.js?v=42"></script>
-<script src="song-swipes.js?v=42"></script>
-<script src="lyrics.js?v=42"></script>
-<script src="app.js?v=42"></script>
-<script src="glass.js?v=42"></script>
-<script src="interactions.js?v=42"></script>
+<script src="dom-updates.js?v=43"></script>
+<script src="viewport.js?v=43"></script>
+<script src="home-mixes.js?v=43"></script>
+<script src="library.js?v=43"></script>
+<script src="appearance.js?v=43"></script>
+<script src="queue.js?v=43"></script>
+<script src="listening.js?v=43"></script>
+<script src="drive-catalog.js?v=43"></script>
+<script src="song-swipes.js?v=43"></script>
+<script src="lyrics.js?v=43"></script>
+<script src="app.js?v=43"></script>
+<script src="glass.js?v=43"></script>
+<script src="interactions.js?v=43"></script>
 </body>
 </html>

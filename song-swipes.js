@@ -46,8 +46,12 @@ document.addEventListener('pointerdown', event => {
   row.classList.remove('song-swipe-done', 'song-swipe-returning');
   row.style.removeProperty('--song-swipe');
   songSwipe = { row, track, pointer: event.pointerId, x: event.clientX, y: event.clientY,
-    dx: 0, locked: false, scroll: pageScroll.scrollTop, threshold: Math.max(64, Math.min(88, row.clientWidth * .25)) };
+    locked: false, scroll: pageScroll.scrollTop, threshold: Math.max(64, Math.min(88, row.clientWidth * .25)) };
 }, { passive: true });
+function songSwipeReady(gesture, event) {
+  const left = gesture.x - event.clientX;
+  return left >= gesture.threshold && left > Math.abs(event.clientY - gesture.y) * 1.4;
+}
 document.addEventListener('pointermove', event => {
   const gesture = songSwipe; if (!gesture || gesture.pointer !== event.pointerId) return;
   if (!gesture.row.isConnected || gesture.row.dataset.trackId !== gesture.track.id || gesture.row.closest('[inert]')) { resetSongSwipe(); return; }
@@ -62,10 +66,9 @@ document.addEventListener('pointermove', event => {
   }
   if (!gesture.locked) return;
   if (event.cancelable) event.preventDefault();
-  gesture.dx = dx;
   const distance = Math.min(112, Math.max(0, -dx));
   gesture.row.style.setProperty('--song-swipe', distance + 'px');
-  gesture.row.classList.toggle('song-swipe-ready', -dx >= gesture.threshold);
+  gesture.row.classList.toggle('song-swipe-ready', songSwipeReady(gesture, event));
 }, { passive: false });
 document.addEventListener('pointerup', event => {
   const gesture = songSwipe; if (!gesture || gesture.pointer !== event.pointerId) return;
@@ -73,7 +76,8 @@ document.addEventListener('pointerup', event => {
     && !gesture.row.closest('[inert]') && pageScroll.scrollTop === gesture.scroll && canBrowseTrack(gesture.track);
   if (gesture.locked) songSwipeClick = { x: event.clientX, y: event.clientY, until: performance.now() + 700 };
   resetSongSwipe();
-  if (!valid || gesture.dx > -gesture.threshold) return;
+  // The final sample may arrive only on release, including a change of mind.
+  if (!valid || !songSwipeReady(gesture, event)) return;
   playNext(gesture.track, { startIfEmpty: false });
   syncQueuedRows(); queueSwipeFeedback(gesture.row);
   announceQueue(gesture.track.title + ' added to Play next');

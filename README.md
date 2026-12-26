@@ -180,3 +180,17 @@ from LRCLIB, follow the song when timed lyrics exist, and work offline once foun
 the lookup off under "Find lyrics online" in Settings.
 
 Version 42 asks before a Drive sync removes many songs at once.
+
+## Version 43
+
+Swipe the record shelf on Home to browse new releases. Tap a sleeve to see the
+album, or use its play button to listen. When there are no recent releases, the
+shelf shows albums from your library. Search can open a matching artist or album
+and accepts words in any order, including featured artists.
+
+The full queue stays available while the interface renders long lists in batches.
+Play next keeps its order through shuffle, and automatic playback skips unavailable
+tracks when offline. Tunebox reads saved covers as you approach them and remembers
+your position when you go back from an album.
+
+Run the local regression tests with `node --test tests/*.cjs` from this folder.

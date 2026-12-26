@@ -40,7 +40,8 @@
   }
   function schedule() { if (!frame) frame = requestAnimationFrame(update); }
   window.addEventListener('resize', schedule, { passive: true });
-  window.visualViewport?.addEventListener('resize', () => { opening = false; schedule(); }, { passive: true });
+  // Safari can send a resize before the keyboard has actually reduced the viewport.
+  window.visualViewport?.addEventListener('resize', schedule, { passive: true });
   window.visualViewport?.addEventListener('scroll', schedule, { passive: true });
   document.addEventListener('focusin', () => { update(); });
   document.addEventListener('focusout', schedule);

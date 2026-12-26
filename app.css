@@ -171,9 +171,6 @@ h2{font-size:21px;line-height:1.2;letter-spacing:-.5px;font-weight:700;margin:30
 .home-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .home-shortcuts>button{display:flex;align-items:center;gap:10px;padding:12px 10px;border-radius:12px;background:var(--s1);text-align:left;min-width:0;font-size:13px;font-weight:600}
 .home-shortcuts small{display:block;color:var(--mu);font-size:11px;font-weight:400;margin-top:4px}
-.shortcut-art{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;flex:none;background:#302027;color:#f5a8b7}
-.shortcut-art.saved{background:#202e29;color:#a9d4bf}
-.shortcut-art .ic{width:20px;height:20px}
 .library-setup{margin-top:26px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--s1)}
 .setup-heading{display:flex;align-items:center;gap:10px}
 .setup-heading>.ic{width:22px;height:22px;color:#bcbcc4}
@@ -368,8 +365,6 @@ html[data-theme="forest"] .home-heading h1{font-size:42px;font-weight:650;letter
 html[data-theme="forest"] .app-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#465b4d}
 html[data-theme="forest"] .profile-button{background:#f8faf5b8;border-color:#ffffffc0;color:var(--tx)}
 html[data-theme="forest"] .home-shortcuts>button{padding:15px 12px;border:1px solid #ffffffa0;border-radius:16px;background:#ffffffe0;box-shadow:0 3px 12px #20362604}
-html[data-theme="forest"] .shortcut-art{background:#e9e9df;color:#68754f}
-html[data-theme="forest"] .shortcut-art.saved{background:#e3ece4;color:#456e56}
 html[data-theme="forest"] .library-setup{background:#ffffffa6;border-color:#ffffffd0;border-radius:20px}
 html[data-theme="forest"] .setup-heading>.ic{color:var(--ac)}
 html[data-theme="forest"] .group{border:1px solid #ffffffb0;background:#ffffffb8}
@@ -422,8 +417,6 @@ html[data-theme="meteor"] .home-heading h1{font-size:42px;font-weight:650;letter
 html[data-theme="meteor"] .app-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#bbc0d4}
 html[data-theme="meteor"] .profile-button{color:#d6d7e5;background:#252c46a6;border-color:#e4d5ed20}
 html[data-theme="meteor"] .home-shortcuts>button{border-radius:16px;padding:15px 12px;background:#20273be8;border:1px solid #e4d5ed0e}
-html[data-theme="meteor"] .shortcut-art{background:#57404d;color:#e9bec1}
-html[data-theme="meteor"] .shortcut-art.saved{background:#314541;color:#b3d3c3}
 html[data-theme="meteor"] .library-setup{background:#202639eb;border-color:#e4d5ed12;border-radius:20px}
 html[data-theme="meteor"] .setup-heading>.ic{color:#dfbda8}
 html[data-theme="meteor"] .group{background:#1b2335f2;border:1px solid #d4d0f012}
@@ -546,13 +539,6 @@ html.player-open,html.player-open body{background:#202023}
 .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:transform .2s,opacity .2s,visibility 0s}
 
 /* Collection views and a useful, compact home. */
-body.home-populated[data-view="home"] .home-heading{min-height:112px;align-items:flex-start;margin-bottom:20px}
-.continue-card{display:flex;align-items:center;gap:14px;width:100%;padding:14px;background:var(--s1);border:1px solid var(--line);border-radius:18px;margin-bottom:14px;text-align:left}
-.continue-card>.art{width:64px;height:64px;border-radius:10px}
-.continue-card small{display:block;color:var(--ac);font-size:11px;font-weight:600;margin-bottom:5px}
-.continue-card .t{display:block;font-size:15px}.continue-card .a{font-size:12px;margin-top:3px}
-.continue-icon{width:38px;height:38px;border-radius:50%;background:var(--s2);display:grid;place-items:center;flex:none}
-.continue-icon .ic{width:19px;height:19px}
 .artist-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}
 .artist-card{text-align:center;min-width:0}
 .artist-art{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;background:var(--s2);font-size:36px}
@@ -612,7 +598,6 @@ html[data-theme="forest"] body::before,.forest-scene>img,.preview-forest{filter:
 .preview-forest{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:.75;pointer-events:none}
 html:is([data-theme="zoro"],[data-theme="sophie"]) body.theme-preview-open .anime-shade{background:linear-gradient(#0c091640,transparent 32%,#0c09162b 58%,#0c0916bd)}
 @media(prefers-reduced-motion:reduce){.queue-row{transition:none}}
-html[data-theme="forest"] .continue-card{background:#fffffff0}
 
 /* Give search results the keyboard's remaining space without a floating dock. */
 body.search-keyboard #mainTabs,body.search-keyboard #mini,body.search-keyboard #compactNav,body.search-keyboard .dock-shade{display:none}
@@ -641,7 +626,6 @@ body.search-keyboard #view{padding-bottom:20px}
 .section-note{display:block;font-size:12px;font-weight:400;letter-spacing:0;color:var(--mu);margin-top:5px}
 .mix-pick{display:flex;align-items:center;gap:12px;min-height:76px;border-bottom:1px solid var(--line)}.mix-pick .art{width:48px;height:48px;border-radius:8px}.mix-pick .meta strong,.mix-pick .meta small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mix-pick strong{font-size:14px;font-weight:500}.mix-pick small{font-size:12px;color:var(--mu);margin-top:5px}.mix-pick .icon{flex:0 0 44px;border-radius:50%;background:var(--s1)}.mix-pick .on{color:var(--ac)}
 .home-pin{margin:4px 0 16px}.home-pin.on{color:var(--ac)}
-.release-highlights{display:grid;gap:10px;margin:14px 0 26px}.release-highlight{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border-radius:16px;text-align:left;background:var(--s1);border:1px solid var(--line);color:var(--tx)}.release-highlight .art{width:76px;height:76px;border-radius:11px;flex:0 0 76px}.release-highlight .meta>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.release-highlight small{font-size:11px;color:var(--mu);margin-bottom:6px}.release-highlight strong{font-size:16px}.release-highlight .meta>span{font-size:12px;margin-top:8px;color:var(--ac)}.release-highlight .ic{width:12px;height:12px;vertical-align:-2px}
 @media(max-width:350px){.mood-card{padding:13px}.mood-copy strong{font-size:26px}.mood-card{min-height:178px}.mood-copy{min-height:150px}}
 
 

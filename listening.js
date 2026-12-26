@@ -1,19 +1,47 @@
 'use strict';
 
+// Skip unavailable songs without recursing through a whole Drive library.
+// Manual skips can wrap. Natural playback only wraps with Repeat All.
+function nextPlayableIndex(start, { dir = 1, wrap = true } = {}) {
+  const length = S.queue.length;
+  const online = navigator.onLine, locked = document.hidden;
+  const driveAvailable = online && (!locked || !!gdToken());
+  if (!Number.isInteger(start)) return -1;
+  for (let n = 0, i = start; n < length; n++, i += dir) {
+    if (i < 0 || i >= length) {
+      if (!wrap) break;
+      i = ((i % length) + length) % length;
+    }
+    const t = S.queue[i];
+    if (isDownloadedTrack(t)) return i;
+    if (!online || t.source === 'local' || (t.source === 'youtube' && locked)
+        || (t.source === 'drive' && !driveAvailable)) continue;
+    return i;
+  }
+  return -1;
+}
+
 // Keep the user's queue intact; recommendations are only appended near its end.
 function fillAutoplay() {
   const current = curTrack();
-  if (!settings.autoplay || S.repeat !== 'off' || !current || current.source === 'youtube'
-      || S.queue.length - S.qi - 1 > 3) return false;
-  const future = new Set(S.queue.slice(S.qi).map(t => t.id));
+  if (!settings.autoplay || S.repeat !== 'off' || !current || current.source === 'youtube') return false;
+  const driveAvailable = navigator.onLine && !!gdToken();
+  const future = new Set([current.id]);
+  let remaining = 0;
+  for (let i = S.qi + 1; i < S.queue.length; i++) {
+    const t = S.queue[i];
+    if (!playableAhead(t, driveAvailable) && !(t.source === 'youtube' && navigator.onLine && !document.hidden)) continue;
+    if (++remaining > 3) return false;
+    future.add(t.id);
+  }
   const library = [...S.tracks.values()].filter(t => ['drive', 'local'].includes(t.source)
     && (!S.activeMix || matchesHomeMix(t, S.activeMix))
-    && canBrowseTrack(t) && (isDownloadedTrack(t) || (t.source === 'drive' && !!gdToken())));
+    && playableAhead(t, driveAvailable));
   const recent = new Set(S.queue.slice(Math.max(0, S.qi - Math.min(15, library.length - 2)), S.qi).map(t => t.id));
   let candidates = library.filter(t => !future.has(t.id) && !recent.has(t.id));
   if (!candidates.length) candidates = library.filter(t => !future.has(t.id));
   // A one-song library can still continue, without repeating it early in a larger queue.
-  if (!candidates.length && S.qi === S.queue.length - 1 && library.length === 1) candidates = library;
+  if (!candidates.length && !remaining && library.length === 1) candidates = library;
   const normalize = value => String(value || '').trim().toLocaleLowerCase();
   const artists = new Set(S.queue.slice(Math.max(0, S.qi - 4), S.qi + 1).map(t => normalize(t.artist)));
   const score = t => (artists.has(normalize(t.artist)) ? 4 : 0) + (t.liked ? 3 : 0)
@@ -30,9 +58,8 @@ function fillAutoplay() {
 // change src and call play on the SAME element without awaiting storage/network.
 const preparedAudio = new Map(), preparingAudio = new Map(), prepareFailures = new Map();
 let preparationScheduled = false, wantedAudio = new Set();
-function playableAhead(t) {
-  return !!t && t.source !== 'youtube' && canBrowseTrack(t)
-    && (isDownloadedTrack(t) || (t.source === 'drive' && navigator.onLine && !!gdToken()));
+function playableAhead(t, driveAvailable = navigator.onLine && !!gdToken()) {
+  return !!t && (isDownloadedTrack(t) || (t.source === 'drive' && driveAvailable));
 }
 function schedulePreparation() {
   if (preparationScheduled) return;
@@ -46,10 +73,14 @@ function prepareUpcoming() {
     preparedAudio.clear();
     return;
   }
-  const upcoming = S.queue.slice(S.qi + 1);
-  if (S.repeat === 'all') upcoming.push(...S.queue.slice(0, S.qi + 1));
-  const tracks = [...new Map(upcoming.filter(playableAhead).map(t => [t.id, t])).values()].slice(0, 3);
-  wantedAudio = new Set(tracks.map(t => t.id));
+  const driveAvailable = navigator.onLine && !!gdToken();
+  const tracks = [], end = S.queue.length + (S.repeat === 'all' ? S.qi + 1 : 0);
+  wantedAudio = new Set();
+  for (let i = S.qi + 1; i < end && tracks.length < 3; i++) {
+    const t = S.queue[i % S.queue.length];
+    if (wantedAudio.has(t.id) || !playableAhead(t, driveAvailable)) continue;
+    tracks.push(t); wantedAudio.add(t.id);
+  }
   for (const [id, url] of preparedAudio) if (!wantedAudio.has(id)) { URL.revokeObjectURL(url); preparedAudio.delete(id); }
   for (const t of tracks) {
     if (preparedAudio.has(t.id) || preparingAudio.has(t.id) || Date.now() - (prepareFailures.get(t.id) || 0) < 30000) continue;
